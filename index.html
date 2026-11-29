@@ -3,21 +3,47 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>24 Tage Musik – Ein musikalischer Adventskalender</title>
+<meta name="color-scheme" content="dark">
+<title>Adventskalender – Für Lena</title>
 <style>
   :root {
     --bg-deep: #070b14;
     --bg-mid: #0d1526;
-    --card-bg: rgba(16, 25, 45, 0.92);
-    --card-locked: rgba(11, 17, 31, 0.78);
+    --card-bg: rgba(15, 23, 42, 0.9);
+    --card-locked: rgba(11, 17, 31, 0.76);
     --gold: #d4af37;
     --gold-light: #f5d77f;
     --gold-glow: rgba(212, 175, 55, 0.34);
-    --gold-border: rgba(212, 175, 55, 0.32);
-    --text-main: #f5f1e8;
+    --gold-border: rgba(212, 175, 55, 0.28);
+    --text-main: #f3f5f8;
     --text-muted: #93a1bd;
     --beat-energy: 0;
     --advent-warmth: 0;
+  }
+
+  /* Tageszeit-Stimmung: Morgens (05:00–11:00 Uhr) kühles Winter-Dämmerungsblau & Morgenfrost */
+  body.morning-frost {
+    --bg-deep: #0b1629;
+    --bg-mid: #162845;
+    --card-bg: rgba(20, 35, 62, 0.9);
+    --card-locked: rgba(15, 26, 48, 0.78);
+    background-image:
+      radial-gradient(circle at 50% -6%, rgba(196, 224, 255, 0.22) 0%, rgba(245, 215, 127, 0.08) 42%, transparent 68%),
+      radial-gradient(circle at 18% 38%, rgba(176, 214, 255, 0.07) 0%, transparent 48%),
+      radial-gradient(circle at 82% 76%, rgba(212, 175, 55, 0.05) 0%, transparent 45%),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 13px,
+        rgba(196, 224, 255, 0.04) 14px,
+        transparent 15px,
+        transparent 118px
+      ),
+      linear-gradient(180deg, #0b1629 0%, #162845 100%);
+  }
+
+  body.morning-frost .candle-glow {
+    background: radial-gradient(ellipse at center, rgba(205, 230, 255, calc(0.11 + var(--beat-energy) * 0.16)) 0%, rgba(245, 215, 127, calc(0.05 + var(--advent-warmth) * 0.08)) 48%, transparent 74%);
   }
 
   * {
@@ -67,16 +93,14 @@
     transition: transform 0.25s ease-out;
   }
 
-  /* Hintergrund-Notenlinien (füllen sich im Laufe des Dezembers mit Noten) */
   .bg-score-layer {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 1;
-    opacity: 0.9;
+    opacity: 0.46;
   }
 
-  /* Vier dezente Adventslicht-Quellen im Hintergrund (1. bis 4. Advent 2026) */
   .advent-lights-layer {
     position: fixed;
     inset: 0;
@@ -109,10 +133,7 @@
     box-shadow: 0 0 18px 6px rgba(245, 215, 127, 0.42);
   }
 
-  .advent-orb.lit {
-    opacity: 1;
-  }
-
+  .advent-orb.lit { opacity: 1; }
   .advent-orb.orb-1 { top: 24%; left: 12%; animation-delay: 0s; }
   .advent-orb.orb-2 { top: 22%; left: 88%; animation-delay: 1.4s; }
   .advent-orb.orb-3 { top: 76%; left: 11%; animation-delay: 2.7s; }
@@ -123,12 +144,81 @@
     50% { transform: translate(-50%, -50%) scale(1.06); }
   }
 
+  .concert-aurora {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.65s ease;
+    background:
+      radial-gradient(ellipse 62% 38% at 24% 32%, rgba(245, 215, 127, calc(0.08 + var(--beat-energy) * 0.18)), transparent 70%),
+      radial-gradient(ellipse 58% 42% at 78% 66%, rgba(88, 142, 235, calc(0.11 + var(--beat-energy) * 0.2)), transparent 72%),
+      radial-gradient(ellipse 70% 34% at 50% 84%, rgba(212, 175, 55, calc(0.07 + var(--beat-energy) * 0.16)), transparent 68%);
+    animation: auroraDrift 11s infinite alternate ease-in-out;
+  }
+
+  body.is-playing-music .concert-aurora { opacity: 1; }
+
+  @keyframes auroraDrift {
+    0% { transform: scale(1) translateY(0px); }
+    100% { transform: scale(1.06) translateY(-18px); }
+  }
+
+  .calendar-stage.has-spotlight .door-card:not(.spotlight-door) {
+    opacity: 0.34;
+    filter: brightness(0.75);
+  }
+
+  .door-card.spotlight-door {
+    z-index: 26 !important;
+    border-color: var(--gold-light) !important;
+    box-shadow:
+      0 0 38px 10px rgba(245, 215, 127, 0.38),
+      0 0 85px 24px rgba(212, 175, 55, 0.22),
+      inset 0 0 22px rgba(245, 215, 127, 0.24) !important;
+  }
+
+  .modal-gold-dust {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 22px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  body.is-playing-music .modal-gold-dust { opacity: 1; }
+
+  .gold-spark {
+    position: absolute;
+    bottom: -10px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff6d1 0%, #f5d77f 55%, transparent 100%);
+    box-shadow: 0 0 8px rgba(245, 215, 127, 0.75);
+    animation: floatGoldSpark linear infinite;
+  }
+
+  @keyframes floatGoldSpark {
+    0% { transform: translateY(0) translateX(0) scale(0.7); opacity: 0; }
+    20% { opacity: 0.85; }
+    80% { opacity: 0.65; }
+    100% { transform: translateY(-420px) translateX(var(--drift-x, 14px)) scale(1.15); opacity: 0; }
+  }
+
+  .modal-box > *:not(.modal-gold-dust):not(.modal-close) {
+    position: relative;
+    z-index: 1;
+  }
+
   .page-wrap {
     position: relative;
     z-index: 2;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 1.75rem 1.25rem 3.4rem;
+    padding: 1.75rem 1.25rem 3.8rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -189,7 +279,6 @@
     50% { opacity: 1; transform: scale(1.22); }
   }
 
-  /* Steuerleiste */
   .controls-bar {
     display: inline-flex;
     flex-wrap: wrap;
@@ -236,7 +325,6 @@
     margin: 0 0.2rem;
   }
 
-  /* Toggle-Schalter "Zahlen mischen" */
   .shuffle-toggle {
     display: inline-flex;
     align-items: center;
@@ -269,16 +357,9 @@
     transition: transform 0.22s ease, background 0.22s ease;
   }
 
-  .shuffle-toggle.is-on .switch-track {
-    background: var(--gold);
-  }
+  .shuffle-toggle.is-on .switch-track { background: var(--gold); }
+  .shuffle-toggle.is-on .switch-knob { transform: translateX(15px); background: #070b14; }
 
-  .shuffle-toggle.is-on .switch-knob {
-    transform: translateX(15px);
-    background: #070b14;
-  }
-
-  /* Favoriten-Filter Button */
   .fav-filter-btn {
     background: rgba(212, 175, 55, 0.08);
     border: 1px solid var(--gold-border);
@@ -303,7 +384,6 @@
     font-weight: 600;
   }
 
-  /* Feste Kalender-Bühne (780px), damit untere Leiste & Widmung exakt ruhig stehen */
   .stage-scroll {
     width: 100%;
     overflow-x: auto;
@@ -323,16 +403,31 @@
     align-items: center;
     justify-content: center;
     margin: 0 auto;
+    position: relative;
+  }
+
+  .calendar-stage.is-classic {
+    min-height: 780px;
+    height: 780px;
+    padding: 0;
   }
 
   @media (max-width: 820px) {
-    .calendar-stage {
-      min-height: 750px;
-      height: 750px;
+    .page-wrap { padding: 1.2rem 0.75rem 2.8rem; }
+    .sub-headline { font-size: 0.72rem; letter-spacing: 0.09em; }
+    .controls-bar { padding: 0.45rem 0.5rem; gap: 0.26rem; }
+    .shape-btn { font-size: 0.73rem; padding: 0.3rem 0.52rem; }
+    .calendar-stage { min-height: 440px; height: auto; padding: 0.5rem 0; overflow: hidden; }
+    .calendar-stage.is-classic { min-height: 440px; height: auto; }
+    .calendar-stage.has-symbol-scale { height: calc(760px * var(--mobile-scale, 0.36) + 24px); min-height: 0; }
+    .calendar-stage .grid-shape,
+    .calendar-stage .polar-stage {
+      transform: scale(var(--mobile-scale, 0.36));
+      transform-origin: center center;
+      flex-shrink: 0;
     }
   }
 
-  /* Klassisches 6x4 Raster (lückenlos & komplett ohne Scrollbalken) */
   .classic-grid {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -343,53 +438,18 @@
     box-sizing: border-box;
   }
 
-  .classic-grid .door-card {
-    min-width: 0;
-    width: 100%;
-    box-sizing: border-box;
-  }
+  .classic-grid .door-card { min-width: 0; width: 100%; box-sizing: border-box; }
 
   @media (max-width: 780px) {
-    .classic-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.72rem;
-    }
+    .classic-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.72rem; }
   }
 
   @media (max-width: 480px) {
-    .classic-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.6rem;
-    }
+    .classic-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+    .classic-grid .door-card { min-height: 84px; padding: 0.4rem; }
+    .classic-grid .door-num { font-size: 1.45rem; }
   }
 
-  /* Große Raster-Symbole (Herz, 6 7, Tannenbaum) */
-  .grid-shape {
-    display: grid;
-    gap: 0.68rem;
-    justify-content: center;
-    align-content: center;
-    margin: 0 auto;
-  }
-
-  .grid-shape .door-card {
-    width: 112px;
-    height: 112px;
-    min-height: 0;
-    aspect-ratio: auto;
-    padding: 0.45rem;
-  }
-
-  .grid-shape .door-num {
-    font-size: 1.85rem;
-    margin-bottom: 0.22rem;
-  }
-
-  .grid-shape .door-sub {
-    font-size: 0.68rem;
-  }
-
-  /* Große Koordinaten-Bühne (Stern, Schneeflocke, Lebkuchenmann, Shaun das Schaf, Durcheinander) */
   .polar-stage {
     position: relative;
     width: 1040px;
@@ -398,7 +458,6 @@
     margin: 0 auto;
   }
 
-  /* Türchen-Kärtchen */
   .door-card {
     position: relative;
     aspect-ratio: 1 / 1.04;
@@ -422,34 +481,32 @@
     overflow: hidden;
   }
 
-  /* Glitzernde Schneehaube oben am Türchen */
-  .door-card::after {
-    content: "";
+  .door-card .cursor-glint {
     position: absolute;
-    top: 0;
-    left: 8%;
-    right: 8%;
-    height: 3.5px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(245, 248, 255, 0.62) 25%,
-      rgba(255, 255, 255, 0.9) 50%,
-      rgba(245, 248, 255, 0.62) 75%,
-      transparent
-    );
-    border-radius: 0 0 8px 8px;
+    inset: 0;
+    border-radius: inherit;
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    background: radial-gradient(
+      115px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 238, 178, 0.26),
+      rgba(212, 175, 55, 0.08) 45%,
+      transparent 75%
+    );
+    z-index: 2;
   }
 
-  /* Feiner Innenrahmen */
+  .door-card:hover .cursor-glint { opacity: 1; }
+
   .door-card::before {
     content: "";
     position: absolute;
     inset: 5px;
-    border: 1px dashed rgba(212, 175, 55, 0.18);
-    border-radius: 11px;
+    border-radius: 13px;
+    border: 1px solid rgba(212, 175, 55, 0.14);
     pointer-events: none;
+    transition: border-color 0.25s ease;
   }
 
   .door-card:hover {
@@ -475,9 +532,18 @@
 
   .door-card.unlocked {
     background: linear-gradient(160deg, rgba(22, 33, 56, 0.94), rgba(13, 21, 38, 0.96));
+    border: 1px solid rgba(245, 215, 127, 0.56);
     box-shadow:
       0 8px 22px rgba(0, 0, 0, 0.48),
-      inset 0 0 16px rgba(212, 175, 55, 0.09);
+      0 0 0 1px rgba(212, 175, 55, 0.16),
+      inset 0 0 0 3px rgba(10, 16, 30, 0.75),
+      inset 0 0 0 4px rgba(245, 215, 127, 0.34),
+      inset 0 0 16px rgba(212, 175, 55, 0.1);
+  }
+
+  .door-card.unlocked::before {
+    inset: 7px;
+    border: 1px solid rgba(245, 215, 127, 0.24);
   }
 
   .door-card.unlocked .door-num {
@@ -490,26 +556,7 @@
     transform: scale(0.95);
   }
 
-  /* Spezielles Styling für Lebkuchenmann (#3b2316 + weiße Zuckerguss-Kontur) */
-  .door-card.gingerbread-card {
-    background: radial-gradient(circle at 35% 28%, #523220, #3b2316 74%);
-    border: 1.5px solid rgba(252, 248, 242, 0.72);
-    box-shadow:
-      0 8px 20px rgba(0, 0, 0, 0.5),
-      inset 0 0 14px rgba(212, 152, 92, 0.18);
-  }
-
-  .door-card.gingerbread-card::before {
-    border: 1.2px dashed rgba(255, 250, 245, 0.65);
-  }
-
-  .door-card.gingerbread-card .door-num {
-    color: #fff8ee;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-  }
-
-  /* Spezielles Styling für Shaun das Schaf */
-  /* Flauschige weiße Wolllocke & wollig-heller Körper (#e8ecf2) */
+  /* Shaun das Schaf */
   .door-card.shaun-wool {
     background: radial-gradient(circle at 35% 30%, #f7f9fc, #e8ecf2 78%);
     border: 1.5px solid rgba(255, 255, 255, 0.88);
@@ -524,40 +571,22 @@
     border-radius: 20px;
   }
 
-  .door-card.shaun-wool .door-num {
-    color: #161b26;
-    text-shadow: none;
-  }
-
+  .door-card.shaun-wool .door-num { color: #161b26; text-shadow: none; }
   .door-card.shaun-wool .door-sub,
   .door-card.shaun-wool .door-title-mini,
-  .door-card.shaun-wool .crystal-icon {
-    color: #364156;
-  }
+  .door-card.shaun-wool .crystal-icon { color: #364156; }
+  .door-card.shaun-wool .note-icon { color: #9b7616; }
 
-  .door-card.shaun-wool .note-icon {
-    color: #9b7616;
-  }
-
-  /* Schmales dunkles Schiefer-Gesicht (#181c24), abstehende Ohren & vier dünne Beine */
   .door-card.shaun-dark {
     background: linear-gradient(165deg, #212733, #181c24 78%);
     border: 1.2px solid rgba(130, 142, 166, 0.36);
   }
 
-  .door-card.shaun-dark::before {
-    border-color: rgba(212, 175, 55, 0.16);
-  }
+  .door-card.shaun-dark::before { border-color: rgba(212, 175, 55, 0.16); }
+  .door-card.shaun-dark .door-num { color: #eef2fa; }
+  .door-card.shaun-ear { border-radius: 24px 10px 24px 10px; }
 
-  .door-card.shaun-dark .door-num {
-    color: #eef2fa;
-  }
-
-  .door-card.shaun-ear {
-    border-radius: 24px 10px 24px 10px;
-  }
-
-  /* Themenfarben für Herz, Tannenbaum, Stern & Schneeflocke */
+  /* Themenfarben */
   .door-card.theme-heart {
     background: radial-gradient(circle at 35% 30%, #631b30, #3f101e 78%);
     border-color: rgba(244, 166, 184, 0.52);
@@ -592,7 +621,12 @@
   }
   .door-card.theme-snowflake .door-num { color: #e8f5ff; }
 
-  /* Goldene Eck-Ornamente */
+  .door-card.theme-sixseven {
+    background: radial-gradient(circle at 35% 30%, #27375c, #131c33 78%);
+    border-color: rgba(245, 215, 127, 0.54);
+  }
+  .door-card.theme-sixseven .door-num { color: #f5d77f; }
+
   .orn-corner {
     position: absolute;
     width: 10px;
@@ -627,7 +661,6 @@
     pointer-events: none;
   }
 
-  /* Große Kärtchen in den Koordinaten-Formen */
   .polar-stage .door-card {
     position: absolute;
     width: var(--card-w, 114px);
@@ -648,11 +681,7 @@
     transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(0.94);
   }
 
-  .polar-stage .orn-corner {
-    width: 8px;
-    height: 8px;
-  }
-
+  .polar-stage .orn-corner { width: 8px; height: 8px; }
   .polar-stage .orn-corner.tl { top: 5px; left: 5px; }
   .polar-stage .orn-corner.br { bottom: 5px; right: 5px; }
   .polar-stage .fav-badge { top: 5px; right: 7px; font-size: 0.76rem; }
@@ -680,9 +709,7 @@
     max-width: 92%;
   }
 
-  .polar-stage .door-sub {
-    font-size: 0.67rem;
-  }
+  .polar-stage .door-sub { font-size: 0.67rem; }
 
   .door-title-mini {
     color: var(--gold-light);
@@ -691,64 +718,19 @@
     text-overflow: ellipsis;
   }
 
-  .note-icon {
-    color: var(--gold);
-    font-size: 0.76rem;
-    flex-shrink: 0;
-  }
+  .note-icon { color: var(--gold); font-size: 0.76rem; flex-shrink: 0; }
+  .crystal-icon { color: rgba(224, 236, 255, 0.82); font-size: 0.72rem; }
 
-  .crystal-icon {
-    color: rgba(224, 236, 255, 0.82);
-    font-size: 0.72rem;
-  }
-
-  /* Ensemble-Leiste & Fußzeile (feste Position unterhalb der Stage) */
   footer {
     width: 100%;
-    margin-top: 1.4rem;
-    padding-top: 1.2rem;
-    border-top: 1px solid rgba(212, 175, 55, 0.18);
+    margin-top: 4.6rem;
+    padding-top: 1.5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
     gap: 1.15rem;
-  }
-
-  .ensemble-strip {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.48rem;
-    margin-top: 38px;
-    padding: 0.58rem 0.9rem;
-    border-radius: 16px;
-    background: rgba(212, 175, 55, 0.07);
-    border: 1px solid rgba(212, 175, 55, 0.26);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
-  }
-
-  .inst-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.36rem;
-    padding: 0.34rem 0.72rem;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    border: 1px solid rgba(147, 161, 189, 0.22);
-    background: rgba(11, 17, 31, 0.65);
-    color: var(--text-muted);
-    opacity: 0.55;
-    transition: all 0.3s ease;
-  }
-
-  .inst-chip.active {
-    opacity: 1;
-    color: var(--gold-light);
-    border-color: var(--gold);
-    background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(16, 25, 45, 0.92));
-    box-shadow: 0 0 14px rgba(212, 175, 55, 0.26);
   }
 
   .dedication-line {
@@ -765,19 +747,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-wrap: wrap;
-    gap: 0.25rem;
   }
 
-  .dedication-flake {
-    font-style: normal;
-    font-size: 0.8rem;
-    color: var(--gold);
-    opacity: 0.65;
-    margin: 0 0.45rem;
-  }
-
-  /* Versteckte Admin-Leiste */
   .admin-bar {
     display: none;
     flex-wrap: wrap;
@@ -789,9 +760,7 @@
     padding: 0.6rem 0.95rem;
   }
 
-  .admin-bar.visible {
-    display: flex;
-  }
+  .admin-bar.visible { display: flex; }
 
   .ui-btn {
     font-family: inherit;
@@ -805,9 +774,7 @@
     transition: all 0.2s ease;
   }
 
-  .ui-btn:hover {
-    background: rgba(212, 175, 55, 0.22);
-  }
+  .ui-btn:hover { background: rgba(212, 175, 55, 0.22); }
 
   .ui-btn.primary {
     background: linear-gradient(135deg, var(--gold-light), var(--gold));
@@ -816,12 +783,11 @@
     border: none;
   }
 
-  /* Modals */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(4, 7, 14, 0.86);
-    backdrop-filter: blur(6px);
+    background: rgba(4, 7, 14, 0.72);
+    backdrop-filter: blur(5px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -829,12 +795,11 @@
     z-index: 50;
   }
 
-  .modal-backdrop.open {
-    display: flex;
-  }
+  .modal-backdrop.open { display: flex; }
 
   .modal-box {
     position: relative;
+    z-index: 52;
     width: 100%;
     max-width: 540px;
     max-height: 90vh;
@@ -850,9 +815,7 @@
     transition: box-shadow 0.07s ease-out, border-color 0.07s ease-out;
   }
 
-  .modal-box.wide {
-    max-width: 760px;
-  }
+  .modal-box.wide { max-width: 760px; }
 
   .modal-close {
     position: absolute;
@@ -868,10 +831,7 @@
     cursor: pointer;
   }
 
-  .modal-close:hover {
-    color: var(--gold-light);
-    border-color: var(--gold);
-  }
+  .modal-close:hover { color: var(--gold-light); border-color: var(--gold); }
 
   .modal-kicker {
     font-size: 0.74rem;
@@ -888,34 +848,17 @@
     margin-bottom: 0.6rem;
   }
 
-  .inst-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    margin-bottom: 1rem;
-  }
-
-  .inst-tag {
-    font-size: 0.74rem;
-    color: var(--gold-light);
-    background: rgba(212, 175, 55, 0.12);
-    border: 1px solid var(--gold-border);
-    padding: 0.2rem 0.6rem;
-    border-radius: 999px;
-  }
-
   .modal-note {
-    font-size: 0.93rem;
-    line-height: 1.6;
-    color: #e2e7f2;
-    background: rgba(255, 255, 255, 0.03);
-    border-left: 3px solid var(--gold);
-    padding: 0.82rem 1rem;
-    border-radius: 0 10px 10px 0;
-    margin-bottom: 1.1rem;
+    font-size: 0.96rem;
+    line-height: 1.62;
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.035);
+    border-left: 2px solid var(--gold);
+    border-radius: 0 12px 12px 0;
+    padding: 0.85rem 1rem;
+    margin-bottom: 1.15rem;
   }
 
-  /* Audio-Player */
   .player-card {
     background: rgba(6, 10, 19, 0.92);
     border: 1px solid var(--gold-border);
@@ -957,11 +900,7 @@
     transition: all 0.2s ease;
   }
 
-  .loop-toggle:hover {
-    color: var(--gold-light);
-    border-color: var(--gold);
-  }
-
+  .loop-toggle:hover { color: var(--gold-light); border-color: var(--gold); }
   .loop-toggle.active {
     background: rgba(212, 175, 55, 0.22);
     border-color: var(--gold);
@@ -1003,11 +942,7 @@
     overflow: hidden;
   }
 
-  .seek-fill {
-    height: 100%;
-    width: 0%;
-    background: var(--gold-light);
-  }
+  .seek-fill { height: 100%; width: 0%; background: var(--gold-light); }
 
   .player-caption {
     text-align: center;
@@ -1042,10 +977,7 @@
     white-space: nowrap;
   }
 
-  .modal-action-btn:hover {
-    border-color: var(--gold);
-    background: rgba(212, 175, 55, 0.12);
-  }
+  .modal-action-btn:hover { border-color: var(--gold); background: rgba(212, 175, 55, 0.12); }
 
   .modal-action-btn.fav-active {
     background: linear-gradient(135deg, rgba(212, 175, 55, 0.28), rgba(212, 175, 55, 0.12));
@@ -1054,18 +986,6 @@
     box-shadow: 0 0 14px rgba(212, 175, 55, 0.25);
   }
 
-  .modal-action-btn.wa-btn {
-    border-color: rgba(110, 214, 155, 0.34);
-    background: rgba(37, 211, 102, 0.08);
-    color: #d9f7e6;
-  }
-
-  .modal-action-btn.wa-btn:hover {
-    border-color: rgba(110, 214, 155, 0.72);
-    background: rgba(37, 211, 102, 0.17);
-  }
-
-  /* Konzertprogramm-Rückblick (Finale am 24. Dezember) */
   .finale-program {
     display: none;
     margin-top: 1.1rem;
@@ -1075,25 +995,20 @@
     padding: 0.95rem 1.05rem;
   }
 
-  .finale-program.visible {
-    display: block;
-  }
+  .finale-program.visible { display: block; }
 
   .finale-program-head {
     text-align: center;
     font-family: Georgia, "Times New Roman", serif;
     color: var(--gold-light);
     font-size: 1.05rem;
-    letter-spacing: 0.03em;
-    padding-bottom: 0.55rem;
     margin-bottom: 0.65rem;
-    border-bottom: 1px solid rgba(212, 175, 55, 0.25);
   }
 
   .finale-program-list {
     display: flex;
     flex-direction: column;
-    gap: 0.38rem;
+    gap: 0.36rem;
     max-height: 220px;
     overflow-y: auto;
     padding-right: 0.25rem;
@@ -1101,80 +1016,46 @@
 
   .program-row {
     display: flex;
-    align-items: baseline;
     justify-content: space-between;
-    gap: 0.65rem;
+    align-items: center;
+    gap: 0.6rem;
     font-size: 0.78rem;
-    padding: 0.26rem 0.4rem;
-    border-radius: 7px;
-    background: rgba(255, 255, 255, 0.025);
+    padding: 0.34rem 0.55rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-main);
   }
 
   .program-row.is-finale {
-    background: rgba(212, 175, 55, 0.16);
-    border: 1px solid rgba(212, 175, 55, 0.36);
-  }
-
-  .program-day-title {
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    background: rgba(212, 175, 55, 0.12);
     color: var(--gold-light);
-    font-weight: 500;
   }
 
-  .program-day-num {
-    color: var(--gold);
-    font-family: Georgia, serif;
-    font-weight: 700;
-    margin-right: 0.38rem;
-  }
+  .program-day-num { color: var(--gold); font-weight: 700; margin-right: 0.45rem; }
 
-  .program-insts {
-    color: var(--text-muted);
-    font-size: 0.71rem;
-    text-align: right;
-    flex-shrink: 0;
-  }
-
-  /* Notenblatt-Karte */
-  .sheet-card {
-    background: #f6f0e2;
-    color: #1c1813;
-    border-radius: 12px;
-    padding: 0.75rem 0.95rem;
-    border: 1px solid var(--gold);
-  }
-
-  .sheet-header {
-    display: flex;
-    justify-content: space-between;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 0.82rem;
-    border-bottom: 1px solid rgba(28, 24, 19, 0.18);
-    padding-bottom: 0.3rem;
-    margin-bottom: 0.45rem;
-  }
-
-  /* Editor */
   .editor-scroll {
+    max-height: 56vh;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
-    max-height: 52vh;
-    overflow-y: auto;
-    margin: 1rem 0;
-    padding-right: 0.3rem;
+    margin: 0.9rem 0 1.1rem;
+    padding-right: 0.35rem;
   }
 
   .editor-card {
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(8, 13, 25, 0.85);
     border: 1px solid var(--gold-border);
-    border-radius: 12px;
-    padding: 0.85rem;
+    border-radius: 14px;
+    padding: 0.85rem 0.95rem;
   }
 
   .editor-card h4 {
     font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.96rem;
     color: var(--gold-light);
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.55rem;
   }
 
   .editor-grid {
@@ -1184,9 +1065,7 @@
   }
 
   @media (max-width: 560px) {
-    .editor-grid {
-      grid-template-columns: 1fr;
-    }
+    .editor-grid { grid-template-columns: 1fr; }
   }
 
   .editor-grid input[type="text"],
@@ -1195,36 +1074,18 @@
     background: #060a12;
     border: 1px solid var(--gold-border);
     border-radius: 8px;
-    padding: 0.44rem 0.6rem;
+    padding: 0.5rem 0.65rem;
     color: var(--text-main);
     font-family: inherit;
     font-size: 0.82rem;
+    outline: none;
+    transition: border-color 0.2s ease;
   }
 
-  .span-full {
-    grid-column: 1 / -1;
-  }
+  .editor-grid input[type="text"]:focus,
+  .editor-grid textarea:focus { border-color: var(--gold); }
 
-  .editor-insts {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    padding-top: 0.2rem;
-  }
-
-  .editor-inst-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: 0.76rem;
-    color: var(--gold-light);
-    background: rgba(212, 175, 55, 0.08);
-    border: 1px solid var(--gold-border);
-    padding: 0.22rem 0.52rem;
-    border-radius: 8px;
-    cursor: pointer;
-  }
+  .span-full { grid-column: 1 / -1; }
 
   .toast-msg {
     position: fixed;
@@ -1244,14 +1105,111 @@
     text-align: center;
   }
 
-  .toast-msg.visible {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
+  .toast-msg.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Custom Cursor: Gold-Punkt mit nachziehendem Leuchtring (nur Desktop mit Maus) */
+  @media (hover: hover) and (pointer: fine) {
+    html, body, a, button, input, textarea, label, select,
+    .door-card, .shape-btn, .fav-filter-btn, .shuffle-toggle,
+    .play-toggle, .loop-toggle, .seek-track, .modal-close,
+    .modal-action-btn, .ui-btn, .dedication-line {
+      cursor: none !important;
+    }
+  }
+
+  .custom-cursor-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .custom-cursor-layer.visible { opacity: 1; }
+
+  .cursor-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #f3d58d;
+    box-shadow: 0 0 10px rgba(243, 213, 141, 0.95), 0 0 20px rgba(216, 179, 106, 0.65);
+    transform: translate3d(-100px, -100px, 0);
+    will-change: transform;
+  }
+
+  .cursor-ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 34px;
+    height: 34px;
+    margin-left: -17px;
+    margin-top: -17px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(216, 179, 106, 0.58);
+    background: radial-gradient(circle, rgba(243, 213, 141, 0.08) 0%, transparent 72%);
+    box-shadow: 0 0 14px rgba(216, 179, 106, 0.24), inset 0 0 8px rgba(243, 213, 141, 0.12);
+    transform: translate3d(-100px, -100px, 0);
+    transition:
+      width 0.22s ease,
+      height 0.22s ease,
+      margin-left 0.22s ease,
+      margin-top 0.22s ease,
+      border-color 0.22s ease,
+      background 0.22s ease,
+      box-shadow 0.22s ease;
+    will-change: transform, width, height, margin;
+  }
+
+  .custom-cursor-layer.is-hovering .cursor-ring {
+    width: 48px;
+    height: 48px;
+    margin-left: -24px;
+    margin-top: -24px;
+    border-color: rgba(243, 213, 141, 0.9);
+    background: radial-gradient(circle, rgba(243, 213, 141, 0.2) 0%, rgba(216, 179, 106, 0.05) 65%, transparent 78%);
+    box-shadow: 0 0 22px rgba(243, 213, 141, 0.45), inset 0 0 12px rgba(243, 213, 141, 0.22);
+  }
+
+  .custom-cursor-layer.is-pressed .cursor-ring {
+    width: 24px;
+    height: 24px;
+    margin-left: -12px;
+    margin-top: -12px;
+    border-color: #fff3c9;
+    box-shadow: 0 0 24px rgba(243, 213, 141, 0.72);
+  }
+
+  .cursor-trail-spark {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 3.5px;
+    height: 3.5px;
+    border-radius: 50%;
+    background: #f5d77f;
+    box-shadow: 0 0 6px rgba(245, 215, 127, 0.85);
+    pointer-events: none;
+    animation: cursorSparkFade 0.65s ease-out forwards;
+  }
+
+  @keyframes cursorSparkFade {
+    0% { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 10px))) scale(0.2); }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .custom-cursor-layer { display: none !important; }
   }
 </style>
 </head>
 <body>
 <svg id="bgScoreSvg" class="bg-score-layer" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice"></svg>
+<div class="concert-aurora"></div>
 <div class="advent-lights-layer">
   <div id="adventOrb1" class="advent-orb orb-1" title="1. Advent"></div>
   <div id="adventOrb2" class="advent-orb orb-2" title="2. Advent"></div>
@@ -1283,7 +1241,6 @@
       <button type="button" class="shape-btn" data-shape="tree">Tannenbaum</button>
       <button type="button" class="shape-btn" data-shape="star">Stern</button>
       <button type="button" class="shape-btn" data-shape="snowflake">Schneeflocke</button>
-      <button type="button" class="shape-btn" data-shape="gingerbread">Lebkuchenmann</button>
       <button type="button" class="shape-btn" data-shape="shaun">Shaun das Schaf</button>
       <button type="button" class="shape-btn" data-shape="chaos">Durcheinander</button>
 
@@ -1304,8 +1261,8 @@
   </main>
 
   <footer>
-    <div id="secretTrigger" class="dedication-line" style="margin-top: 28px;">
-      <span><span class="dedication-flake">&#10052;</span>Von Ricco für Lena<span class="dedication-flake">&#10052;</span></span>
+    <div id="secretTrigger" class="dedication-line">
+      <span>Von Ricco für Lena</span>
     </div>
 
     <div id="adminBar" class="admin-bar">
@@ -1318,10 +1275,10 @@
 <!-- Türchen-Modal -->
 <div id="doorModal" class="modal-backdrop">
   <div class="modal-box">
+    <div id="modalGoldDust" class="modal-gold-dust"></div>
     <button type="button" id="closeDoorBtn" class="modal-close">&times;</button>
     <div id="modalDay" class="modal-kicker"></div>
     <h2 id="modalTitle" class="modal-heading"></h2>
-    <div id="modalTags" class="inst-tags"></div>
     <p id="modalNote" class="modal-note"></p>
 
     <div class="player-card">
@@ -1338,37 +1295,9 @@
       <div id="playerCaption" class="player-caption"></div>
     </div>
 
-    <div class="modal-actions">
+    <div class="modal-actions" style="margin-bottom: 0;">
       <button type="button" id="favToggleBtn" class="modal-action-btn">&#9733; Favorit</button>
-      <button type="button" id="whatsappBtn" class="modal-action-btn wa-btn">&#128172; Ricco schreiben</button>
       <button type="button" id="downloadBtn" class="modal-action-btn">&#8595; Download</button>
-    </div>
-
-    <div class="sheet-card">
-      <div class="sheet-header">
-        <span id="sheetTitle"></span>
-        <span id="sheetTempo" style="font-style:italic;"></span>
-      </div>
-      <svg viewBox="0 0 400 50" width="100%" height="50">
-        <line x1="6" y1="12" x2="394" y2="12" stroke="#2c251d" stroke-width="0.9"/>
-        <line x1="6" y1="18" x2="394" y2="18" stroke="#2c251d" stroke-width="0.9"/>
-        <line x1="6" y1="24" x2="394" y2="24" stroke="#2c251d" stroke-width="0.9"/>
-        <line x1="6" y1="30" x2="394" y2="30" stroke="#2c251d" stroke-width="0.9"/>
-        <line x1="6" y1="36" x2="394" y2="36" stroke="#2c251d" stroke-width="0.9"/>
-        <text x="12" y="34" font-family="Georgia, serif" font-size="34" fill="#1c1813">&#119070;</text>
-        <line x1="140" y1="12" x2="140" y2="36" stroke="#2c251d" stroke-width="1"/>
-        <line x1="270" y1="12" x2="270" y2="36" stroke="#2c251d" stroke-width="1"/>
-        <line x1="392" y1="12" x2="392" y2="36" stroke="#2c251d" stroke-width="2"/>
-        <circle cx="58" cy="30" r="3.6" fill="#1c1813"/><line x1="61.5" y1="30" x2="61.5" y2="13" stroke="#1c1813" stroke-width="1.2"/>
-        <circle cx="88" cy="24" r="3.6" fill="#1c1813"/><line x1="91.5" y1="24" x2="91.5" y2="8" stroke="#1c1813" stroke-width="1.2"/>
-        <circle cx="116" cy="21" r="3.6" fill="#1c1813"/><line x1="119.5" y1="21" x2="119.5" y2="6" stroke="#1c1813" stroke-width="1.2"/>
-        <circle cx="168" cy="18" r="3.6" fill="#1c1813"/><line x1="171.5" y1="18" x2="171.5" y2="35" stroke="#1c1813" stroke-width="1.2"/>
-        <circle cx="204" cy="21" r="3.6" fill="#1c1813"/><line x1="207.5" y1="21" x2="207.5" y2="37" stroke="#1c1813" stroke-width="1.2"/>
-        <circle cx="240" cy="24" r="3.6" fill="none" stroke="#1c1813" stroke-width="1.4"/><line x1="243.5" y1="24" x2="243.5" y2="8" stroke="#1c1813" stroke-width="1.2"/>
-        <circle cx="300" cy="27" r="3.6" fill="#1c1813"/><line x1="303.5" y1="27" x2="303.5" y2="10" stroke="#1c1813" stroke-width="1.2"/>
-        <circle cx="334" cy="21" r="3.6" fill="#1c1813"/><line x1="337.5" y1="21" x2="337.5" y2="6" stroke="#1c1813" stroke-width="1.2"/>
-        <circle cx="366" cy="18" r="4.2" fill="none" stroke="#1c1813" stroke-width="1.5"/>
-      </svg>
     </div>
 
     <div id="finaleProgram" class="finale-program">
@@ -1384,9 +1313,6 @@
     <button type="button" id="closeEditBtn" class="modal-close">&times;</button>
     <div class="modal-kicker">Composer-Modus</div>
     <h2 class="modal-heading">Türchen bearbeiten</h2>
-    <div style="margin-top:0.75rem;">
-      <input type="text" id="waPhoneInput" placeholder="WhatsApp-Nummer (optional, z. B. 491701234567)" style="width:100%; background:#060a12; border:1px solid var(--gold-border); border-radius:8px; padding:0.48rem 0.65rem; color:var(--text-main); font-family:inherit; font-size:0.82rem;">
-    </div>
     <div id="editorList" class="editor-scroll"></div>
     <div style="display:flex; flex-wrap:wrap; gap:0.55rem; justify-content:flex-end;">
       <button type="button" id="resetBtn" class="ui-btn">Zurücksetzen</button>
@@ -1397,792 +1323,877 @@
 </div>
 
 <div id="toastMsg" class="toast-msg"></div>
+<div id="customCursorLayer" class="custom-cursor-layer" aria-hidden="true">
+  <div id="cursorRing" class="cursor-ring"></div>
+  <div id="cursorDot" class="cursor-dot"></div>
+</div>
 <audio id="audioEl" preload="metadata"></audio>
 
 <script>
-const ENSEMBLE_INSTRUMENTS = [
-  { name: "Piano", icon: "&#127929;" },
-  { name: "Violine", icon: "&#127931;" },
-  { name: "Flöte", icon: "&#127926;" },
-  { name: "Altsaxophon", icon: "&#127927;" },
-  { name: "Djembe", icon: "&#129688;" },
-  { name: "Schlagzeug", icon: "&#129345;" }
-];
+const STORAGE_KEY = 'ricco_lena_adventskalender_2026_v1';
+const SETTINGS_KEY = 'ricco_lena_adventskalender_settings_v1';
+const FAV_KEY = 'ricco_lena_adventskalender_favs_v1';
+const SYNTH_DURATION = 16;
+
+const DEFAULT_SETTINGS = {
+  whatsapp: ''
+};
 
 const DEFAULT_DOORS = [
-  { day: 1, title: "Erster Dezembermorgen", instruments: ["Piano"], note: "Der Auftakt in den Dezember – ein kleines, warmes Motiv nur für dich.", audioUrl: "", tempo: "Andante teneramente", chord: [261.63, 329.63, 392.00, 493.88] },
-  { day: 2, title: "Winterlicht am Fenster", instruments: ["Piano", "Violine"], note: "Leise Akkorde und eine sanfte Geigenlinie für einen ruhigen Abend.", audioUrl: "", tempo: "Adagio cantabile", chord: [220.00, 261.63, 329.63, 392.00] },
-  { day: 3, title: "Kleiner Tanz im Schnee", instruments: ["Violine"], note: "Eine verspielte Linie für Solo-Violine – fast wie erste Schneeflocken.", audioUrl: "", tempo: "Allegretto grazioso", chord: [293.66, 349.23, 440.00, 523.25] },
-  { day: 4, title: "Abendspaziergang", instruments: ["Flöte"], note: "Klar, luftig und unbeschwert – genau wie unsere Gespräche.", audioUrl: "", tempo: "Moderato dolce", chord: [349.23, 440.00, 523.25, 659.25] },
-  { day: 5, title: "Vorfreude", instruments: ["Piano"], note: "Ein kurzes Stück über dieses schöne Gefühl, wenn man sich auf jemanden freut.", audioUrl: "", tempo: "Con moto", chord: [261.63, 329.63, 392.00, 587.33] },
-  { day: 6, title: "Nikolaus-Miniatur", instruments: ["Djembe", "Flöte"], note: "Zum Nikolaus treffen heute zum ersten Mal Djembe und Flöte aufeinander.", audioUrl: "", tempo: "Vivace scherzando", chord: [392.00, 493.88, 587.33, 659.25] },
-  { day: 7, title: "Sonntagsruhe", instruments: ["Piano"], note: "Zum Durchatmen am zweiten Advent.", audioUrl: "", tempo: "Lento", chord: [196.00, 246.94, 293.66, 369.99] },
-  { day: 8, title: "Melodie für Zwischendurch", instruments: ["Altsaxophon"], note: "Ein warmer Saxophon-Klang für den Montagabend.", audioUrl: "", tempo: "Andante espressivo", chord: [233.08, 293.66, 349.23, 440.00] },
-  { day: 9, title: "Zwei Stimmen", instruments: ["Flöte", "Piano"], note: "Ein kleiner musikalischer Dialog zwischen Flöte und Klavier.", audioUrl: "", tempo: "Allegretto", chord: [261.63, 329.63, 440.00, 493.88] },
-  { day: 10, title: "Funkenflug", instruments: ["Violine", "Piano"], note: "Ein etwas lebhafteres Duett mit kleinen Überraschungen.", audioUrl: "", tempo: "Allegro non troppo", chord: [293.66, 369.99, 440.00, 587.33] },
-  { day: 11, title: "Puls im Dunkeln", instruments: ["Djembe", "Flöte"], note: "Rhythmisch und erdig – ein kleiner Groove für den Abend.", audioUrl: "", tempo: "Groove moderato", chord: [220.00, 293.66, 329.63, 440.00] },
-  { day: 12, title: "Mitternachtsblau", instruments: ["Altsaxophon", "Piano"], note: "Späte Stunde, weiche Harmonien und ein bisschen Jazz-Gefühl.", audioUrl: "", tempo: "Ballad", chord: [174.61, 220.00, 261.63, 329.63] },
-  { day: 13, title: "Sternenstaub", instruments: ["Violine", "Flöte"], note: "Zwei hohe Stimmen, die sich umspielen.", audioUrl: "", tempo: "Grazioso", chord: [329.63, 392.00, 493.88, 659.25] },
-  { day: 14, title: "Dritter Advent", instruments: ["Violine", "Flöte", "Piano"], note: "Schon drei Kerzen – und die Besetzung wächst weiter.", audioUrl: "", tempo: "Andante con moto", chord: [261.63, 329.63, 392.00, 493.88] },
-  { day: 15, title: "Kleiner Groove", instruments: ["Djembe", "Schlagzeug", "Piano"], note: "Heute kommt das Schlagzeug dazu – einfach zum Mitnicken.", audioUrl: "", tempo: "Ritmico", chord: [246.94, 293.66, 369.99, 440.00] },
-  { day: 16, title: "Winterwald", instruments: ["Flöte", "Altsaxophon", "Piano"], note: "Warme Bläserfarben treffen auf ruhige Klavierakkorde.", audioUrl: "", tempo: "Moderato", chord: [220.00, 261.63, 349.23, 440.00] },
-  { day: 17, title: "Unterwegs", instruments: ["Violine", "Djembe", "Piano"], note: "Ein Stück voller Bewegung und Vorwärtsdrang.", audioUrl: "", tempo: "Allegro", chord: [293.66, 349.23, 440.00, 523.25] },
-  { day: 18, title: "Leises Lächeln", instruments: ["Altsaxophon", "Violine"], note: "Eine kleine kammermusikalische Skizze.", audioUrl: "", tempo: "Dolce", chord: [261.63, 311.13, 392.00, 466.16] },
-  { day: 19, title: "Kurz vor dem Ziel", instruments: ["Flöte", "Violine", "Schlagzeug"], note: "Leichtfüßig und gespannt auf die letzten Tage.", audioUrl: "", tempo: "Vivace", chord: [349.23, 440.00, 523.25, 659.25] },
-  { day: 20, title: "Kaminfeuer", instruments: ["Altsaxophon", "Violine", "Piano"], note: "Ein warmes Trio für einen kalten Dezemberabend.", audioUrl: "", tempo: "Andante", chord: [196.00, 246.94, 329.63, 392.00] },
-  { day: 21, title: "Der Rhythmus dahinter", instruments: ["Djembe", "Schlagzeug"], note: "Ein kleiner Vorgeschmack auf den Groove, der dich am 24. erwartet.", audioUrl: "", tempo: "Energico", chord: [220.00, 277.18, 329.63, 440.00] },
-  { day: 22, title: "Die Harmonien", instruments: ["Piano"], note: "Die Akkordfolge des großen Finales – hier noch ganz pur auf dem Klavier.", audioUrl: "", tempo: "Adagio", chord: [261.63, 329.63, 392.00, 493.88] },
-  { day: 23, title: "Die Melodie", instruments: ["Violine", "Flöte", "Altsaxophon"], note: "Morgen kommt alles zusammen – heute schon einmal die Hauptmelodie.", audioUrl: "", tempo: "Espressivo", chord: [293.66, 369.99, 440.00, 587.33] },
-  { day: 24, title: "Finale für Lena", instruments: ["Piano", "Violine", "Flöte", "Altsaxophon", "Djembe", "Schlagzeug"], note: "Frohe Weihnachten, Lena! Hier ist das große Ensemble-Stück mit allen Instrumenten, die du dir gewünscht hast – als Abschluss unserer 24 Tage.", audioUrl: "", tempo: "Maestoso & Con Gioia", chord: [261.63, 329.63, 392.00, 493.88, 587.33] }
+  { day: 1, title: "Erster Dezembermorgen", note: "Der Auftakt in den Dezember – ein kleines, warmes Motiv nur für dich.", audioUrl: "audio/tag01.wav", chord: [261.63, 329.63, 392.00, 493.88] },
+  { day: 2, title: "Schneeflockenwalzer", note: "Leicht und tanzend wie die ersten Schneeflocken vor dem Fenster.", audioUrl: "", chord: [293.66, 349.23, 440.00, 523.25] },
+  { day: 3, title: "Kerzenschein am Abend", note: "Ein ruhiger Augenblick zum Durchatmen nach einem langen Tag.", audioUrl: "", chord: [220.00, 261.63, 329.63, 392.00] },
+  { day: 4, title: "Winterlicht", note: "Wenn draußen alles still wird, leuchtet diese kleine Melodie.", audioUrl: "", chord: [174.61, 220.00, 261.63, 329.63] },
+  { day: 5, title: "Kleine Sternstunde", note: "Ein funkelndes Miniaturstück für den Abend vor Nikolaus.", audioUrl: "", chord: [196.00, 246.94, 293.66, 392.00] },
+  { day: 6, title: "Nikolaus-Nocturne", note: "Eine kleine musikalische Überraschung zum 6. Dezember.", audioUrl: "", chord: [261.63, 311.13, 392.00, 466.16] },
+  { day: 7, title: "Zweiter Advent", note: "Zwei Kerzen brennen – und die Musik wird ein kleines Stück wärmer.", audioUrl: "", chord: [246.94, 293.66, 369.99, 440.00] },
+  { day: 8, title: "Frostblumen", note: "Zarte hohe Töne wie Eisblumen an der Fensterscheibe.", audioUrl: "", chord: [329.63, 392.00, 493.88, 587.33] },
+  { day: 9, title: "Abendgedanke", note: "Ein paar Takte, die ich beim Schreiben sofort mit dir verbunden habe.", audioUrl: "", chord: [220.00, 277.18, 329.63, 415.30] },
+  { day: 10, title: "Sternenstaub", note: "Schwebend, leise und mit ganz viel Raum zwischen den Tönen.", audioUrl: "", chord: [261.63, 329.63, 392.00, 587.33] },
+  { day: 11, title: "Winterspaziergang", note: "Schritte im knirschenden Schnee, begleitet von einer warmen Melodie.", audioUrl: "", chord: [196.00, 261.63, 329.63, 392.00] },
+  { day: 12, title: "Halbzeit-Intermezzo", note: "Schon zwölf Türchen geöffnet – die Hälfte des Countdowns ist geschafft.", audioUrl: "", chord: [293.66, 369.99, 440.00, 523.25] },
+  { day: 13, title: "Lucia-Licht", note: "Ein helles, tröstliches Lied mitten in der dunkelsten Zeit des Jahres.", audioUrl: "", chord: [261.63, 329.63, 440.00, 523.25] },
+  { day: 14, title: "Dritter Advent", note: "Drei Kerzen leuchten – ein festlicher Klang für deinen Sonntag.", audioUrl: "", chord: [174.61, 220.00, 261.63, 392.00] },
+  { day: 15, title: "Kaminfeuer", note: "Knisternde Wärme und tiefe, geborgene Akkorde.", audioUrl: "", chord: [164.81, 207.65, 246.94, 329.63] },
+  { day: 16, title: "Mitternachtswalzer", note: "Ein leiser Tanz unter dem Dezemberhimmel.", audioUrl: "", chord: [220.00, 261.63, 329.63, 493.88] },
+  { day: 17, title: "Silberglocken", note: "Helle, kristallklare Klänge voller Vorfreude.", audioUrl: "", chord: [329.63, 415.30, 493.88, 659.25] },
+  { day: 18, title: "Leise Vorfreude", note: "Nur noch wenige Tage – man spürt schon den Zauber in der Luft.", audioUrl: "", chord: [246.94, 311.13, 369.99, 466.16] },
+  { day: 19, title: "Winternacht", note: "Tiefes Blau, goldene Sterne und eine ruhige Melodie nur für dich.", audioUrl: "", chord: [196.00, 246.94, 329.63, 392.00] },
+  { day: 20, title: "Vierter Advent", note: "Alle vier Adventslichter strahlen – der Countdown geht auf die Zielgerade.", audioUrl: "", chord: [261.63, 329.63, 392.00, 523.25] },
+  { day: 21, title: "Wintersonnenwende", note: "Ab heute kehrt das Licht zurück – ein hoffnungsvoller Klang.", audioUrl: "", chord: [293.66, 349.23, 440.00, 587.33] },
+  { day: 22, title: "Goldener Faden", note: "Alle Melodien der letzten Wochen weben sich langsam zusammen.", audioUrl: "", chord: [220.00, 277.18, 349.23, 440.00] },
+  { day: 23, title: "Vorabend", note: "Morgen ist es soweit – noch einmal tief durchatmen und lauschen.", audioUrl: "", chord: [174.61, 246.94, 293.66, 392.00] },
+  { day: 24, title: "Heiligabend-Finale", note: "Frohe Weihnachten, Lena! Danke für jeden einzelnen Tag dieses Dezembers.", audioUrl: "", chord: [261.63, 329.63, 392.00, 523.25, 659.25] }
 ];
-
-const DATA_STORE_KEY = 'ricco_lena_advent_2026_data';
-const FAV_STORE_KEY = 'ricco_lena_advent_2026_favs';
-const SETTINGS_STORE_KEY = 'ricco_lena_advent_2026_settings';
-const DEFAULT_SETTINGS = { whatsappPhone: '' };
 
 let doors = [];
 let settings = { ...DEFAULT_SETTINGS };
 let favorites = [];
-let onlyFavorites = false;
 let activeShape = 'classic';
 let isShuffled = false;
-let doorOrder = Array.from({ length: 24 }, (_, i) => i + 1);
-let chaosLayout = [];
+let onlyFavorites = false;
 let previewMode = false;
+let doorOrder = [];
+let chaosCoords = [];
+
 let currentDoor = null;
-let finaleActive = false;
+let isPlaying = false;
 let isLooping = false;
-
-// Raster-Formen mit jeweils exakt 24 Positionen (große Kärtchen: 112x112px)
-const GRID_SHAPES = {
-  heart: {
-    cols: 7,
-    slots: [
-      {c:2,r:1},{c:3,r:1},{c:5,r:1},{c:6,r:1},
-      {c:1,r:2},{c:2,r:2},{c:3,r:2},{c:4,r:2},{c:5,r:2},{c:6,r:2},{c:7,r:2},
-      {c:1,r:3},{c:2,r:3},{c:3,r:3},{c:4,r:3},{c:5,r:3},{c:6,r:3},{c:7,r:3},
-      {c:2,r:4},{c:3,r:4},{c:4,r:4},{c:5,r:4},{c:6,r:4},
-      {c:4,r:5}
-    ]
-  },
-  sixseven: {
-    cols: 8,
-    slots: [
-      {c:2,r:1},{c:3,r:1},{c:4,r:1},
-      {c:1,r:2},
-      {c:1,r:3},{c:2,r:3},{c:3,r:3},
-      {c:1,r:4},{c:4,r:4},
-      {c:1,r:5},{c:2,r:5},{c:3,r:5},{c:4,r:5},
-      {c:6,r:1},{c:7,r:1},{c:8,r:1},
-      {c:8,r:2},{c:7,r:2},
-      {c:7,r:3},{c:6,r:3},
-      {c:6,r:4},{c:7,r:4},
-      {c:6,r:5},{c:7,r:5}
-    ]
-  },
-  tree: {
-    cols: 7,
-    slots: [
-      {c:4,r:1},
-      {c:3,r:2},{c:4,r:2},{c:5,r:2},
-      {c:2,r:3},{c:3,r:3},{c:4,r:3},{c:5,r:3},{c:6,r:3},
-      {c:2,r:4},{c:3,r:4},{c:4,r:4},{c:5,r:4},{c:6,r:4},
-      {c:1,r:5},{c:2,r:5},{c:3,r:5},{c:4,r:5},{c:5,r:5},{c:6,r:5},{c:7,r:5},
-      {c:3,r:6},{c:5,r:6},{c:4,r:6}
-    ]
-  }
-};
-
-// Polarkoordinaten-Stern (5-zackig, 24 Punkte, Tag 24 im Zentrum)
-function buildStarCoords() {
-  const cx = 520, cy = 385, rOut = 325, rIn = 148;
-  const outer = [], inner = [], edgeMids = [];
-  for (let k = 0; k < 5; k++) {
-    const aOut = (-90 + k * 72) * Math.PI / 180;
-    const aIn = (-90 + 36 + k * 72) * Math.PI / 180;
-    outer.push({ x: cx + rOut * Math.cos(aOut), y: cy + rOut * Math.sin(aOut) });
-    inner.push({ x: cx + rIn * Math.cos(aIn), y: cy + rIn * Math.sin(aIn) });
-  }
-  for (let k = 0; k < 5; k++) {
-    const o1 = outer[k], i1 = inner[k], o2 = outer[(k + 1) % 5];
-    edgeMids.push({ x: (o1.x + i1.x) / 2, y: (o1.y + i1.y) / 2 });
-    edgeMids.push({ x: (i1.x + o2.x) / 2, y: (i1.y + o2.y) / 2 });
-  }
-  const innerRing = [0, 1, 2].map(i => {
-    const a = (-90 + i * 120) * Math.PI / 180;
-    return { x: cx + 76 * Math.cos(a), y: cy + 76 * Math.sin(a) };
-  });
-  const sorted = [...outer, ...inner, ...edgeMids, ...innerRing].sort((a, b) =>
-    Math.abs(a.y - b.y) > 16 ? a.y - b.y : a.x - b.x
-  );
-  return [...sorted, { x: cx, y: cy }];
-}
-
-// Perfekt symmetrische 6-armige Schneeflocke (24 Punkte, Tag 24 ganz unten an der untersten Spitze)
-function buildSnowflakeCoords() {
-  const cx = 520, cy = 380, armRadii = [112, 218, 322];
-  const pts = [];
-  for (let arm = 0; arm < 6; arm++) {
-    const rad = (-90 + arm * 60) * Math.PI / 180;
-    for (const r of armRadii) {
-      pts.push({
-        x: cx + r * Math.cos(rad),
-        y: cy + r * Math.sin(rad),
-        isBottomTip: arm === 3 && r === 322
-      });
-    }
-  }
-  for (let m = 0; m < 6; m++) {
-    const rad = (-60 + m * 60) * Math.PI / 180;
-    pts.push({
-      x: cx + 172 * Math.cos(rad),
-      y: cy + 172 * Math.sin(rad),
-      isBottomTip: false
-    });
-  }
-  const bottomTip = pts.find(p => p.isBottomTip);
-  const rest = pts.filter(p => !p.isBottomTip).sort((a, b) =>
-    Math.abs(a.y - b.y) > 16 ? a.y - b.y : a.x - b.x
-  );
-  return [...rest, bottomTip];
-}
-
-// Lebkuchenmann (24 Punkte: runder Kopf oben, ausgebreitete Arme, Oberkörper, 2 Beine, Tag 24 in der Brustmitte)
-function buildGingerbreadCoords() {
-  // 23 Körper-Konturpunkte + Punkt 24 exakt auf der Brust (520, 355)
-  return [
-    // Kopf (7 Punkte)
-    { x: 520, y: 74, w: 94, h: 94, rot: 0, extraClass: 'gingerbread-card' },
-    { x: 446, y: 112, w: 92, h: 92, rot: -10, extraClass: 'gingerbread-card' },
-    { x: 594, y: 112, w: 92, h: 92, rot: 10, extraClass: 'gingerbread-card' },
-    { x: 462, y: 194, w: 92, h: 92, rot: -6, extraClass: 'gingerbread-card' },
-    { x: 578, y: 194, w: 92, h: 92, rot: 6, extraClass: 'gingerbread-card' },
-
-    // Ausgebreitete Arme links & rechts (je 3 Punkte)
-    { x: 356, y: 266, w: 94, h: 94, rot: -4, extraClass: 'gingerbread-card' },
-    { x: 254, y: 266, w: 94, h: 94, rot: -6, extraClass: 'gingerbread-card' },
-    { x: 154, y: 274, w: 94, h: 94, rot: -10, extraClass: 'gingerbread-card' },
-
-    { x: 684, y: 266, w: 94, h: 94, rot: 4, extraClass: 'gingerbread-card' },
-    { x: 786, y: 266, w: 94, h: 94, rot: 6, extraClass: 'gingerbread-card' },
-    { x: 886, y: 274, w: 94, h: 94, rot: 10, extraClass: 'gingerbread-card' },
-
-    // Oberkörper-Rahmen (6 Punkte um die Brust herum)
-    { x: 432, y: 318, w: 94, h: 94, rot: 0, extraClass: 'gingerbread-card' },
-    { x: 608, y: 318, w: 94, h: 94, rot: 0, extraClass: 'gingerbread-card' },
-    { x: 432, y: 414, w: 94, h: 94, rot: 0, extraClass: 'gingerbread-card' },
-    { x: 608, y: 414, w: 94, h: 94, rot: 0, extraClass: 'gingerbread-card' },
-    { x: 520, y: 462, w: 92, h: 92, rot: 0, extraClass: 'gingerbread-card' },
-
-    // Zwei Beine unten (je 3 Punkte)
-    { x: 432, y: 516, w: 92, h: 92, rot: 5, extraClass: 'gingerbread-card' },
-    { x: 398, y: 608, w: 92, h: 92, rot: 8, extraClass: 'gingerbread-card' },
-    { x: 364, y: 698, w: 94, h: 94, rot: 10, extraClass: 'gingerbread-card' },
-
-    { x: 608, y: 516, w: 92, h: 92, rot: -5, extraClass: 'gingerbread-card' },
-    { x: 642, y: 608, w: 92, h: 92, rot: -8, extraClass: 'gingerbread-card' },
-    { x: 676, y: 698, w: 94, h: 94, rot: -10, extraClass: 'gingerbread-card' },
-
-    // Kleiner unterer Knopf
-    { x: 520, y: 266, w: 88, h: 88, rot: 0, extraClass: 'gingerbread-card' },
-
-    // Punkt 24: Herz/Knopf genau in der Brustmitte
-    { x: 520, y: 362, w: 102, h: 102, rot: 0, extraClass: 'gingerbread-card' }
-  ];
-}
-
-// Shaun das Schaf (24 Punkte: weiße Wolllocke oben, schmales dunkles Gesicht + abstehende Ohren,
-// wollig-heller Körper in der Mitte mit Tag 24 als Herz/Glöckchen, vier dünne dunkle Beine unten)
-function buildShaunCoords() {
-  return [
-    // 1. Weiße, flauschige Wolllocke oben auf dem Kopf (3 Punkte)
-    { x: 468, y: 74, w: 92, h: 88, rot: -8, extraClass: 'shaun-wool' },
-    { x: 520, y: 64, w: 98, h: 92, rot: 0, extraClass: 'shaun-wool' },
-    { x: 572, y: 74, w: 92, h: 88, rot: 8, extraClass: 'shaun-wool' },
-
-    // 2. Abstehende Ohren links & rechts + schmales dunkles Schiefer-Gesicht (5 Punkte)
-    { x: 356, y: 156, w: 102, h: 74, rot: -16, extraClass: 'shaun-dark shaun-ear' },
-    { x: 484, y: 152, w: 84, h: 92, rot: 0, extraClass: 'shaun-dark' },
-    { x: 556, y: 152, w: 84, h: 92, rot: 0, extraClass: 'shaun-dark' },
-    { x: 684, y: 156, w: 102, h: 74, rot: 16, extraClass: 'shaun-dark shaun-ear' },
-    { x: 520, y: 238, w: 86, h: 90, rot: 0, extraClass: 'shaun-dark' },
-
-    // 3. Wollig-heller Körper in der Mitte (11 Punkte + Punkt 24 in der Mitte)
-    { x: 374, y: 318, w: 98, h: 94, rot: -4, extraClass: 'shaun-wool' },
-    { x: 452, y: 314, w: 96, h: 94, rot: 0, extraClass: 'shaun-wool' },
-    { x: 588, y: 314, w: 96, h: 94, rot: 0, extraClass: 'shaun-wool' },
-    { x: 666, y: 318, w: 98, h: 94, rot: 4, extraClass: 'shaun-wool' },
-
-    { x: 336, y: 408, w: 98, h: 94, rot: -5, extraClass: 'shaun-wool' },
-    { x: 428, y: 408, w: 98, h: 96, rot: 0, extraClass: 'shaun-wool' },
-    { x: 612, y: 408, w: 98, h: 96, rot: 0, extraClass: 'shaun-wool' },
-    { x: 704, y: 408, w: 98, h: 94, rot: 5, extraClass: 'shaun-wool' },
-
-    { x: 382, y: 498, w: 98, h: 92, rot: -3, extraClass: 'shaun-wool' },
-    { x: 474, y: 500, w: 98, h: 92, rot: 0, extraClass: 'shaun-wool' },
-    { x: 566, y: 500, w: 98, h: 92, rot: 0, extraClass: 'shaun-wool' },
-    { x: 658, y: 498, w: 98, h: 92, rot: 3, extraClass: 'shaun-wool' },
-
-    // 4. Vier dünne dunkle Beine ganz unten (4 nebeneinander) + Punkt 24 als Herz/Glöckchen im Zentrum
-    { x: 374, y: 636, w: 72, h: 146, rot: 0, extraClass: 'shaun-dark' },
-    { x: 468, y: 636, w: 72, h: 146, rot: 0, extraClass: 'shaun-dark' },
-    { x: 572, y: 636, w: 72, h: 146, rot: 0, extraClass: 'shaun-dark' },
-    { x: 666, y: 636, w: 72, h: 146, rot: 0, extraClass: 'shaun-dark' },
-    { x: 520, y: 408, w: 102, h: 102, rot: 0, extraClass: 'shaun-wool' }
-  ];
-}
-
-// Organisches "Durcheinander" ohne Überlappung (-16° bis +16°)
-function generateChaosLayout() {
-  const W = 1040, H = 760;
-  const padX = 82, padY = 82;
-  const minDist = 114;
-  const placed = [];
-
-  for (let i = 0; i < 24; i++) {
-    let best = null;
-    let bestMinD = -1;
-
-    for (let attempt = 0; attempt < 260; attempt++) {
-      const x = padX + Math.random() * (W - padX * 2);
-      const y = padY + Math.random() * (H - padY * 2);
-      let dMin = Infinity;
-      for (const p of placed) {
-        const d = Math.hypot(x - p.x, y - p.y);
-        if (d < dMin) dMin = d;
-      }
-      if (dMin >= minDist) {
-        best = { x, y };
-        break;
-      }
-      if (dMin > bestMinD) {
-        bestMinD = dMin;
-        best = { x, y };
-      }
-    }
-
-    const rot = Number(((Math.random() * 32) - 16).toFixed(1));
-    placed.push({ x: Math.round(best.x), y: Math.round(best.y), rot });
-  }
-  chaosLayout = placed;
-}
-
-const POLAR_SHAPES = {
-  star: buildStarCoords(),
-  snowflake: buildSnowflakeCoords(),
-  gingerbread: buildGingerbreadCoords(),
-  shaun: buildShaunCoords()
-};
+let audioCtx = null;
+let analyserNode = null;
+let analyserData = null;
+let mediaSourceConnected = false;
+let synthTimer = null;
+let synthStartStamp = 0;
+let synthElapsed = 0;
+let waveRaf = null;
+let toastTimer = null;
 
 function loadData() {
   try {
-    const raw = localStorage.getItem(DATA_STORE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length === 24) {
-        doors = parsed.map((item, idx) => ({
+        doors = parsed.map((d, idx) => ({
           ...DEFAULT_DOORS[idx],
-          ...item,
-          instruments: Array.isArray(item.instruments) ? item.instruments : DEFAULT_DOORS[idx].instruments
+          ...d,
+          audioUrl: (d.audioUrl || '').replace(/\\/g, '/')
         }));
-      } else {
-        doors = JSON.parse(JSON.stringify(DEFAULT_DOORS));
       }
-    } else {
-      doors = JSON.parse(JSON.stringify(DEFAULT_DOORS));
     }
-  } catch (e) {
+  } catch (e) {}
+  if (!doors.length) {
     doors = JSON.parse(JSON.stringify(DEFAULT_DOORS));
   }
 
   try {
-    const favRaw = localStorage.getItem(FAV_STORE_KEY);
-    if (favRaw) {
-      const favParsed = JSON.parse(favRaw);
-      if (Array.isArray(favParsed)) favorites = favParsed;
-    }
-  } catch (e) {
-    favorites = [];
-  }
+    const rawSettings = localStorage.getItem(SETTINGS_KEY);
+    if (rawSettings) settings = { ...DEFAULT_SETTINGS, ...JSON.parse(rawSettings) };
+  } catch (e) {}
 
   try {
-    const setRaw = localStorage.getItem(SETTINGS_STORE_KEY);
-    if (setRaw) {
-      settings = { ...DEFAULT_SETTINGS, ...JSON.parse(setRaw) };
+    const rawFavs = localStorage.getItem(FAV_KEY);
+    if (rawFavs) {
+      const parsedFavs = JSON.parse(rawFavs);
+      if (Array.isArray(parsedFavs)) favorites = parsedFavs;
     }
-  } catch (e) {
-    settings = { ...DEFAULT_SETTINGS };
-  }
+  } catch (e) {}
+
+  computeDoorOrder();
 }
 
 function saveData() {
-  try { localStorage.setItem(DATA_STORE_KEY, JSON.stringify(doors)); } catch (e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(doors)); } catch (e) {}
 }
 
 function saveSettings() {
-  try { localStorage.setItem(SETTINGS_STORE_KEY, JSON.stringify(settings)); } catch (e) {}
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
 }
 
 function saveFavorites() {
-  try { localStorage.setItem(FAV_STORE_KEY, JSON.stringify(favorites)); } catch (e) {}
+  try { localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); } catch (e) {}
 }
 
 function computeDoorOrder() {
-  const arr = Array.from({ length: 24 }, (_, i) => i + 1);
+  doorOrder = doors.map((_, i) => i);
   if (isShuffled) {
-    for (let i = arr.length - 1; i > 0; i--) {
+    for (let i = doorOrder.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
+      [doorOrder[i], doorOrder[j]] = [doorOrder[j], doorOrder[i]];
     }
   }
-  doorOrder = arr;
 }
 
-function isDoorOpen(day) {
-  if (previewMode) return true;
-  return new Date() >= new Date(2026, 11, day, 0, 0, 0, 0);
+function getUnlockedMaxDay(now = new Date()) {
+  if (previewMode) return 24;
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const day = now.getDate();
+  if (year > 2026) return 24;
+  if (year < 2026) return 0;
+  if (month < 11) return 0;
+  return Math.min(24, day);
 }
 
-// Berechnet den Advents-Fortschritt (geöffnete Türchen 0..24 + 4 Adventssonntage 2026)
-function getAtmosphereProgress() {
-  const now = new Date();
-  let openCount = 0;
-  for (let d = 1; d <= 24; d++) {
-    if (isDoorOpen(d)) openCount++;
-  }
-
-  // Die 4 Adventssonntage 2026: 29. Nov, 6. Dez, 13. Dez, 20. Dez
-  const adventDates = [
-    new Date(2026, 10, 29, 0, 0, 0, 0),
-    new Date(2026, 11, 6, 0, 0, 0, 0),
-    new Date(2026, 11, 13, 0, 0, 0, 0),
-    new Date(2026, 11, 20, 0, 0, 0, 0)
-  ];
-
-  let litAdventCount = 0;
-  if (previewMode) {
-    litAdventCount = 4;
-  } else {
-    adventDates.forEach(dt => {
-      if (now >= dt) litAdventCount++;
-    });
-  }
-
-  return { openCount, litAdventCount };
+function isDoorUnlocked(dayNum) {
+  return dayNum <= getUnlockedMaxDay();
 }
 
-// Aktualisiert Kerzenschein, die 4 Advents-Lichtquellen und die wachsende Hintergrund-Partitur
-function updateAtmosphere() {
-  const { openCount, litAdventCount } = getAtmosphereProgress();
-  const warmth = openCount / 24;
-  document.documentElement.style.setProperty('--advent-warmth', warmth.toFixed(3));
+function showToast(msg) {
+  const el = document.getElementById('toastMsg');
+  el.textContent = msg;
+  el.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('visible'), 3000);
+}
 
-  for (let i = 1; i <= 4; i++) {
-    const orb = document.getElementById(`adventOrb${i}`);
-    if (orb) orb.classList.toggle('lit', i <= litAdventCount);
-  }
+function escHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
 
+function formatTime(sec) {
+  if (!isFinite(sec) || sec < 0) return '0:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function updateTimeOfDayMood() {
+  const hour = new Date().getHours();
+  document.body.classList.toggle('morning-frost', hour >= 5 && hour < 11);
+}
+
+function updateAdventLights(now) {
+  const unlocked = getUnlockedMaxDay(now);
+  const thresholds = [6, 13, 20, 24];
+  let litCount = 0;
+  thresholds.forEach((t, idx) => {
+    const lit = unlocked >= t;
+    if (lit) litCount++;
+    const orb = document.getElementById(`adventOrb${idx + 1}`);
+    if (orb) orb.classList.toggle('lit', lit);
+  });
+  document.documentElement.style.setProperty('--advent-warmth', (litCount / 4).toFixed(2));
+}
+
+function renderBackgroundScore(unlockedMax) {
   const svg = document.getElementById('bgScoreSvg');
   if (!svg) return;
 
-  // Zwei zarte Notensysteme oben und unten im Hintergrund
-  const systems = [
-    { yTop: 155, startDay: 1, endDay: 12 },
-    { yTop: 725, startDay: 13, endDay: 24 }
+  // Exakter Notensatz nach Vorlage in G-Dur (4/4-Takt)
+  // Tonhöhen-Schritte (G-Dur): 0 = F#5, 1 = E5, 2 = D5, 3 = C5, 4 = B4, 5 = A4, 6 = G4, 7 = F#4, 8 = E4, 9 = D4
+  const staffYs = [130, 315, 500, 685];
+  const lineGap = 11;
+
+  const scoreRows = [
+    [
+      { type: 'rest_q', x: 192 },
+      { x: 238, step: 9.0, dur: 'q' },
+      { x: 295, step: 6.0, dur: 'q' },
+      { x: 352, step: 5.0, dur: 'e', beam: 1 },
+      { x: 394, step: 4.0, dur: 'e', beam: 1, tieStart: true },
+      { x: 462, step: 4.0, dur: 'e', flag: true, tieEnd: true },
+      { x: 516, step: 5.0, dur: 'q', dot: true },
+      { x: 582, step: 6.0, dur: 'e', flag: true },
+      { x: 636, step: 8.0, dur: 'q' },
+      { x: 730, step: 2.0, dur: 'q' },
+      { x: 798, step: 3.0, dur: 'q' },
+      { x: 866, step: 4.0, dur: 'e', beam: 2 },
+      { x: 912, step: 5.0, dur: 'e', beam: 2, tieStart: true },
+      { x: 985, step: 5.0, dur: 'e', beam: 3, tieEnd: true },
+      { x: 1035, step: 4.0, dur: 'e', beam: 3 },
+      { x: 1085, step: 6.0, dur: 'q' },
+      { x: 1155, step: 8.0, dur: 'q' },
+      { x: 1230, step: 5.0, dur: 'e', beam: 4 },
+      { x: 1278, step: 6.0, dur: 'e', beam: 4, tieStart: true }
+    ],
+    [
+      { x: 195, step: 6.0, dur: 'e', flag: true, tieEnd: true },
+      { x: 252, step: 8.0, dur: 'q' },
+      { x: 320, step: 6.0, dur: 'q' },
+      { x: 388, step: 5.0, dur: 'e', beam: 5 },
+      { x: 440, step: 4.0, dur: 'e', beam: 5, tieStart: true },
+      { x: 525, step: 4.0, dur: 'e', flag: true, tieEnd: true },
+      { x: 585, step: 5.0, dur: 'q' },
+      { x: 652, step: 6.0, dur: 'e', beam: 6 },
+      { x: 702, step: 8.0, dur: 'e', beam: 6 },
+      { x: 762, step: 9.0, dur: 'q', dot: true },
+      { x: 855, step: 8.0, dur: 'q' },
+      { x: 920, step: 6.0, dur: 'e', flag: true, acc: '♭' },
+      { x: 978, step: 5.0, dur: 'q', dot: true },
+      { x: 1052, step: 3.0, dur: 'e', beam: 7 },
+      { x: 1100, step: 2.0, dur: 'e', beam: 7, tieStart: true },
+      { x: 1165, step: 3.0, dur: 'e', flag: true, tieEnd: true },
+      { x: 1218, step: 4.0, dur: 'q' },
+      { x: 1278, step: 6.0, dur: 'e', flag: true, acc: '♮' },
+      { x: 1330, step: 8.0, dur: 'h', acc: '♭' }
+    ],
+    [
+      { x: 205, step: 6.0, dur: 'q' },
+      { x: 285, step: 5.0, dur: 'q' },
+      { x: 365, step: 7.0, dur: 'q', acc: '♯' },
+      { x: 445, step: 6.0, dur: 'e', beam: 8 },
+      { x: 502, step: 8.0, dur: 'e', beam: 8, tieStart: true },
+      { x: 590, step: 8.0, dur: 'e', flag: true, tieEnd: true },
+      { x: 665, step: 9.0, dur: 'q' },
+      { x: 755, step: 4.0, dur: 'q' },
+      { x: 845, step: 7.0, dur: 'e', flag: true, acc: '♯', tieStart: true },
+      { x: 935, step: 8.0, dur: 'h', tieEnd: true },
+      { x: 1065, step: 6.0, dur: 'q' },
+      { x: 1165, step: 4.0, dur: 'q' },
+      { x: 1265, step: 2.0, dur: 'h' }
+    ],
+    [
+      { x: 200, step: 4.0, dur: 'q' },
+      { x: 268, step: 3.0, dur: 'q' },
+      { x: 336, step: 6.0, dur: 'q' },
+      { x: 404, step: 4.0, dur: 'e', beam: 9 },
+      { x: 454, step: 5.0, dur: 'e', beam: 9 },
+      { x: 515, step: 6.0, dur: 'e', flag: true },
+      { x: 575, step: 8.0, dur: 'h', acc: '♭' },
+      { x: 695, step: 9.0, dur: 'q' },
+      { x: 765, step: 7.0, dur: 'q', acc: '♮' },
+      { x: 835, step: 4.0, dur: 'e', flag: true },
+      { x: 895, step: 5.0, dur: 'q' },
+      { x: 965, step: 2.0, dur: 'e', flag: true, tieStart: true },
+      { x: 1045, step: 2.0, dur: 'e', beam: 10, tieEnd: true },
+      { x: 1098, step: 3.0, dur: 'e', beam: 10 },
+      { x: 1165, step: 4.0, dur: 'h' },
+      { type: 'rest_h', x: 1275 }
+    ]
   ];
 
+  const playableNotes = scoreRows.reduce((acc, row) => acc + row.filter(n => !n.type).length, 0);
+  const litNotes = Math.round((unlockedMax / 24) * playableNotes);
+  let noteCounter = 0;
   let markup = '';
-  systems.forEach(sys => {
-    for (let l = 0; l < 5; l++) {
-      const y = sys.yTop + l * 9;
-      markup += `<line x1="70" y1="${y}" x2="1370" y2="${y}" stroke="rgba(212, 175, 55, 0.055)" stroke-width="1"/>`;
-    }
-    // Dezenter Violinschlüssel am Anfang jeder Zeile
-    markup += `<text x="82" y="${sys.yTop + 33}" font-family="Georgia, serif" font-size="44" fill="rgba(212, 175, 55, 0.08)">&#119070;</text>`;
 
-    // Taktstriche
-    [430, 750, 1070, 1368].forEach(bx => {
-      markup += `<line x1="${bx}" y1="${sys.yTop}" x2="${bx}" y2="${sys.yTop + 36}" stroke="rgba(212, 175, 55, 0.065)" stroke-width="1"/>`;
+  staffYs.forEach((topY, rowIdx) => {
+    for (let l = 0; l < 5; l++) {
+      const y = topY + l * lineGap;
+      markup += `<line x1="64" y1="${y}" x2="1376" y2="${y}" stroke="rgba(212,175,55,0.065)" stroke-width="1"/>`;
+    }
+
+    [64, 435, 702, 955].forEach(bx => {
+      markup += `<line x1="${bx}" y1="${topY}" x2="${bx}" y2="${topY + lineGap * 4}" stroke="rgba(212,175,55,0.095)" stroke-width="1.1"/>`;
+    });
+    if (rowIdx === staffYs.length - 1) {
+      markup += `<line x1="1368" y1="${topY}" x2="1368" y2="${topY + lineGap * 4}" stroke="rgba(212,175,55,0.12)" stroke-width="1"/>`;
+      markup += `<line x1="1376" y1="${topY}" x2="1376" y2="${topY + lineGap * 4}" stroke="rgba(212,175,55,0.18)" stroke-width="2.2"/>`;
+    } else {
+      markup += `<line x1="1376" y1="${topY}" x2="1376" y2="${topY + lineGap * 4}" stroke="rgba(212,175,55,0.095)" stroke-width="1.1"/>`;
+    }
+
+    markup += `<text x="74" y="${topY + 41}" font-family="Georgia, serif" font-size="54" fill="rgba(212,175,55,0.11)">&#119070;</text>`;
+    markup += `<text x="114" y="${topY + 12}" font-family="Georgia, serif" font-size="22" fill="rgba(212,175,55,0.13)">&#9839;</text>`;
+    if (rowIdx === 0) {
+      markup += `<text x="139" y="${topY + 19}" font-family="Georgia, serif" font-size="21" font-weight="bold" fill="rgba(212,175,55,0.13)">4</text>`;
+      markup += `<text x="139" y="${topY + 40}" font-family="Georgia, serif" font-size="21" font-weight="bold" fill="rgba(212,175,55,0.13)">4</text>`;
+    }
+
+    const items = scoreRows[rowIdx] || [];
+    const renderedNotes = [];
+
+    items.forEach(item => {
+      if (item.type === 'rest_q') {
+        markup += `<text x="${item.x}" y="${topY + 31}" font-family="Georgia, serif" font-size="28" fill="rgba(212,175,55,0.11)">&#119099;</text>`;
+        return;
+      }
+      if (item.type === 'rest_h') {
+        markup += `<rect x="${item.x}" y="${topY + 1.5 * lineGap}" width="13" height="5" fill="rgba(212,175,55,0.11)"/>`;
+        return;
+      }
+
+      noteCounter++;
+      const lit = noteCounter <= litNotes;
+      const ny = topY + item.step * (lineGap / 2);
+      const stemUp = item.step >= 4.0;
+      const stemX = stemUp ? item.x + 5.6 : item.x - 5.6;
+      const stemY2 = stemUp ? ny - 27 : ny + 27;
+      renderedNotes.push({ ...item, lit, ny, stemX, stemY2, stemUp });
     });
 
-    // Pro geöffnetem Tag wächst eine Note auf den Linien
-    const pitchSteps = [4, 2, 1, 3, 0, 2, 1, 4, 3, 1, 2, 0];
-    for (let d = sys.startDay; d <= sys.endDay; d++) {
-      if (d > openCount) continue;
-      const idx = d - sys.startDay;
-      const nx = 165 + idx * 98;
-      const step = pitchSteps[idx % pitchSteps.length];
-      const ny = sys.yTop + step * 9;
-      const stemUp = step >= 2;
-      const stemX = stemUp ? nx + 4.5 : nx - 4.5;
-      const stemY2 = stemUp ? ny - 26 : ny + 26;
-      const isHollow = d === 12 || d === 24;
+    const beamGroups = {};
+    renderedNotes.forEach(rn => {
+      if (rn.beam) {
+        if (!beamGroups[rn.beam]) beamGroups[rn.beam] = [];
+        beamGroups[rn.beam].push(rn);
+      }
+    });
+    Object.values(beamGroups).forEach(grp => {
+      if (grp.length >= 2) {
+        const first = grp[0];
+        const last = grp[grp.length - 1];
+        const col = first.lit ? 'rgba(245,215,127,0.22)' : 'rgba(212,175,55,0.095)';
+        markup += `<line x1="${first.stemX}" y1="${first.stemY2}" x2="${last.stemX}" y2="${last.stemY2}" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>`;
+      }
+    });
 
-      markup += `<ellipse cx="${nx}" cy="${ny}" rx="5" ry="3.7" transform="rotate(-16 ${nx} ${ny})" fill="${isHollow ? 'none' : 'rgba(245, 215, 127, 0.13)'}" stroke="rgba(245, 215, 127, 0.15)" stroke-width="1.2"/>`;
-      markup += `<line x1="${stemX}" y1="${ny}" x2="${stemX}" y2="${stemY2}" stroke="rgba(245, 215, 127, 0.13)" stroke-width="1.2"/>`;
-    }
+    renderedNotes.forEach((rn, idx) => {
+      const fill = rn.lit ? 'rgba(245,215,127,0.25)' : 'rgba(212,175,55,0.09)';
+      const stroke = rn.lit ? 'rgba(245,215,127,0.22)' : 'rgba(212,175,55,0.09)';
+
+      if (rn.step >= 8.0) {
+        markup += `<line x1="${rn.x - 10}" y1="${topY + 5 * lineGap}" x2="${rn.x + 10}" y2="${topY + 5 * lineGap}" stroke="${stroke}" stroke-width="1"/>`;
+      }
+
+      if (rn.acc) {
+        markup += `<text x="${rn.x - 16}" y="${rn.ny + 5}" font-family="Georgia, serif" font-size="16" fill="${fill}">${rn.acc}</text>`;
+      }
+
+      if (rn.dur === 'h') {
+        markup += `<ellipse cx="${rn.x}" cy="${rn.ny}" rx="6.5" ry="4.5" transform="rotate(-18 ${rn.x} ${rn.ny})" fill="none" stroke="${stroke}" stroke-width="1.5"/>`;
+        markup += `<line x1="${rn.stemX}" y1="${rn.ny}" x2="${rn.stemX}" y2="${rn.stemY2}" stroke="${stroke}" stroke-width="1.2"/>`;
+      } else {
+        markup += `<ellipse cx="${rn.x}" cy="${rn.ny}" rx="6.3" ry="4.4" transform="rotate(-18 ${rn.x} ${rn.ny})" fill="${fill}"/>`;
+        markup += `<line x1="${rn.stemX}" y1="${rn.ny}" x2="${rn.stemX}" y2="${rn.stemY2}" stroke="${stroke}" stroke-width="1.2"/>`;
+      }
+
+      if (rn.flag) {
+        if (rn.stemUp) {
+          markup += `<path d="M ${rn.stemX} ${rn.stemY2} Q ${rn.stemX + 9} ${rn.stemY2 + 7} ${rn.stemX + 5} ${rn.stemY2 + 16}" fill="none" stroke="${stroke}" stroke-width="1.5"/>`;
+        } else {
+          markup += `<path d="M ${rn.stemX} ${rn.stemY2} Q ${rn.stemX + 9} ${rn.stemY2 - 7} ${rn.stemX + 5} ${rn.stemY2 - 16}" fill="none" stroke="${stroke}" stroke-width="1.5"/>`;
+        }
+      }
+
+      if (rn.dot) {
+        markup += `<circle cx="${rn.x + 10.5}" cy="${rn.ny - 1.5}" r="1.9" fill="${fill}"/>`;
+      }
+
+      if (rn.tieEnd && idx > 0) {
+        const prev = renderedNotes[idx - 1];
+        const midX = (prev.x + rn.x) / 2;
+        const arcY = Math.max(prev.ny, rn.ny) + 14;
+        markup += `<path d="M ${prev.x + 3} ${prev.ny + 5} Q ${midX} ${arcY} ${rn.x - 3} ${rn.ny + 5}" fill="none" stroke="${stroke}" stroke-width="1.2"/>`;
+      }
+    });
   });
 
   svg.innerHTML = markup;
 }
 
-function showToast(text) {
-  const el = document.getElementById('toastMsg');
-  el.textContent = text;
-  el.classList.add('visible');
-  clearTimeout(el._timer);
-  el._timer = setTimeout(() => el.classList.remove('visible'), 3100);
-}
-
-function escHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-// Live-Mitternachts-Countdown
 function updateCountdown() {
+  const now = new Date();
   const textEl = document.getElementById('countdownText');
-  if (!textEl) return;
+  updateAdventLights(now);
+
+  const unlocked = getUnlockedMaxDay(now);
+  renderBackgroundScore(unlocked);
 
   if (previewMode) {
-    textEl.textContent = 'Vorschau-Modus aktiv · Alle 24 Türchen zum Testen geöffnet';
+    textEl.textContent = 'Vorschau-Modus aktiv · Alle 24 Türchen zum Testen freigeschaltet';
     return;
   }
 
-  const now = new Date();
-  const dec1 = new Date(2026, 11, 1, 0, 0, 0, 0);
-  const dec24 = new Date(2026, 11, 24, 0, 0, 0, 0);
-  const pad = n => String(n).padStart(2, '0');
+  const startDec1 = new Date(2026, 11, 1, 0, 0, 0);
+  const endDec24 = new Date(2026, 11, 24, 23, 59, 59);
 
-  if (now >= dec24) {
-    textEl.textContent = 'Alle 24 Türchen sind geöffnet · Frohe Weihnachten!';
-    return;
-  }
-
-  let targetDate, targetDay;
-  if (now < dec1) {
-    targetDate = dec1;
-    targetDay = 1;
+  if (now < startDec1) {
+    const diff = startDec1 - now;
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    textEl.textContent = `Noch ${d} Tage, ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} bis Türchen 1`;
+  } else if (now <= endDec24) {
+    const dayNum = Math.min(24, now.getDate());
+    textEl.textContent = `${dayNum}. Dezember 2026 · ${dayNum} von 24 Türchen geöffnet`;
   } else {
-    targetDay = now.getDate() + 1;
-    targetDate = new Date(2026, 11, targetDay, 0, 0, 0, 0);
-  }
-
-  const diffSec = Math.max(0, Math.floor((targetDate - now) / 1000));
-  const days = Math.floor(diffSec / 86400);
-  const hours = Math.floor((diffSec % 86400) / 3600);
-  const mins = Math.floor((diffSec % 3600) / 60);
-  const secs = diffSec % 60;
-
-  if (now < dec1) {
-    textEl.textContent = `Türchen 01 öffnet in ${days} ${days === 1 ? 'Tag' : 'Tagen'}, ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
-  } else {
-    textEl.textContent = `Türchen ${pad(targetDay)} öffnet um 00:00 Uhr in ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+    textEl.textContent = 'Frohe Weihnachten, Lena! Alle 24 Türchen sind geöffnet.';
   }
 }
 
-// Ensemble-Instrumentenleiste
-function renderEnsembleStrip() {
-  const strip = document.getElementById('ensembleStrip');
-  if (!strip) return;
+function generateChaosLayout() {
+  const placed = [];
+  const minDist = 116;
 
-  const unlockedInstruments = new Set();
-  if (finaleActive) {
-    ENSEMBLE_INSTRUMENTS.forEach(i => unlockedInstruments.add(i.name));
-  } else {
-    doors.forEach(d => {
-      if (isDoorOpen(d.day) && Array.isArray(d.instruments)) {
-        d.instruments.forEach(inst => unlockedInstruments.add(inst));
+  for (let i = 0; i < 24; i++) {
+    let best = null;
+    for (let attempt = 0; attempt < 260; attempt++) {
+      const cand = {
+        x: 110 + Math.random() * 820,
+        y: 95 + Math.random() * 570,
+        rot: (Math.random() - 0.5) * 34
+      };
+      let ok = true;
+      for (const p of placed) {
+        if (Math.hypot(cand.x - p.x, cand.y - p.y) < minDist) {
+          ok = false;
+          break;
+        }
       }
-    });
+      if (ok) {
+        best = cand;
+        break;
+      }
+    }
+    if (!best) {
+      best = {
+        x: 110 + Math.random() * 820,
+        y: 95 + Math.random() * 570,
+        rot: (Math.random() - 0.5) * 34
+      };
+    }
+    placed.push(best);
   }
-
-  strip.innerHTML = '';
-  ENSEMBLE_INSTRUMENTS.forEach(inst => {
-    const active = unlockedInstruments.has(inst.name);
-    const chip = document.createElement('div');
-    chip.className = `inst-chip ${active ? 'active' : ''}`;
-    chip.title = active
-      ? `${inst.name} ist bereits erklungen`
-      : `${inst.name} – spielt im großen Finale am 24.12. mit`;
-    chip.innerHTML = `<span>${inst.icon}</span><span>${inst.name}</span>`;
-    strip.appendChild(chip);
-  });
+  chaosCoords = placed;
 }
 
-function buildDoorCard(door, extraClass = '') {
-  const open = isDoorOpen(door.day);
-  const isFav = favorites.includes(door.day);
-  const dimmed = onlyFavorites && !isFav;
+function getPolarCoords(shape) {
+  const cx = 520, cy = 380;
+  const pts = [];
 
+  if (shape === 'chaos') {
+    if (!chaosCoords.length) generateChaosLayout();
+    return chaosCoords;
+  }
+
+  if (shape === 'heart') {
+    const heartPts = [
+      { x: 520, y: 215 },
+      { x: 425, y: 158 }, { x: 615, y: 158 },
+      { x: 325, y: 155 }, { x: 715, y: 155 },
+      { x: 245, y: 215 }, { x: 795, y: 215 },
+      { x: 225, y: 315 }, { x: 815, y: 315 },
+      { x: 265, y: 415 }, { x: 775, y: 415 },
+      { x: 340, y: 505 }, { x: 700, y: 505 },
+      { x: 428, y: 588 }, { x: 612, y: 588 },
+      { x: 520, y: 668 },
+      { x: 365, y: 265 }, { x: 520, y: 315 }, { x: 675, y: 265 },
+      { x: 345, y: 368 }, { x: 465, y: 412 }, { x: 575, y: 412 }, { x: 695, y: 368 },
+      { x: 520, y: 512 }
+    ];
+    return heartPts.map(p => ({ x: p.x, y: p.y, rot: 0, w: 96, h: 96, numSize: '1.62rem', theme: 'heart' }));
+  }
+
+  if (shape === 'sixseven') {
+    const sixSevenPts = [
+      { x: 375, y: 120 }, { x: 280, y: 120 },
+      { x: 215, y: 195 }, { x: 215, y: 285 }, { x: 215, y: 375 },
+      { x: 215, y: 465 }, { x: 215, y: 555 },
+      { x: 285, y: 625 }, { x: 375, y: 625 },
+      { x: 435, y: 555 }, { x: 435, y: 465 },
+      { x: 375, y: 390 }, { x: 295, y: 390 }, { x: 425, y: 175 },
+      { x: 585, y: 120 }, { x: 675, y: 120 }, { x: 765, y: 120 }, { x: 850, y: 120 },
+      { x: 825, y: 210 }, { x: 785, y: 300 }, { x: 745, y: 390 },
+      { x: 705, y: 480 }, { x: 670, y: 565 }, { x: 640, y: 635 }
+    ];
+    return sixSevenPts.map(p => ({ x: p.x, y: p.y, rot: 0, w: 86, h: 86, numSize: '1.52rem', theme: 'sixseven' }));
+  }
+
+  if (shape === 'tree') {
+    const treePts = [
+      { x: 520, y: 78, theme: 'star' },
+      { x: 472, y: 162, theme: 'tree' }, { x: 568, y: 162, theme: 'tree' },
+      { x: 420, y: 248, theme: 'tree' }, { x: 520, y: 248, theme: 'tree' }, { x: 620, y: 248, theme: 'tree' },
+      { x: 365, y: 336, theme: 'tree' }, { x: 468, y: 336, theme: 'tree' }, { x: 572, y: 336, theme: 'tree' }, { x: 675, y: 336, theme: 'tree' },
+      { x: 310, y: 426, theme: 'tree' }, { x: 415, y: 426, theme: 'tree' }, { x: 520, y: 426, theme: 'tree' }, { x: 625, y: 426, theme: 'tree' }, { x: 730, y: 426, theme: 'tree' },
+      { x: 255, y: 516, theme: 'tree' }, { x: 360, y: 516, theme: 'tree' }, { x: 466, y: 516, theme: 'tree' }, { x: 574, y: 516, theme: 'tree' }, { x: 680, y: 516, theme: 'tree' }, { x: 785, y: 516, theme: 'tree' },
+      { x: 520, y: 602, theme: 'trunk' },
+      { x: 468, y: 684, theme: 'trunk' }, { x: 572, y: 684, theme: 'trunk' }
+    ];
+    return treePts.map(p => ({ x: p.x, y: p.y, rot: 0, w: 86, h: 86, numSize: '1.5rem', theme: p.theme }));
+  }
+
+  if (shape === 'star') {
+    pts.push({ x: cx, y: cy, rot: 0, w: 94, h: 94, numSize: '1.6rem', theme: 'star' });
+    const vertices = [];
+    for (let k = 0; k < 10; k++) {
+      const ang = -Math.PI / 2 + (k * Math.PI) / 5;
+      const rad = k % 2 === 0 ? 335 : 142;
+      vertices.push({ x: cx + Math.cos(ang) * rad, y: cy + Math.sin(ang) * rad });
+    }
+    for (let k = 0; k < 10; k++) {
+      const a = vertices[k];
+      const b = vertices[(k + 1) % 10];
+      pts.push({ x: a.x, y: a.y, rot: 0, w: 94, h: 94, numSize: '1.6rem', theme: 'star' });
+      pts.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, rot: 0, w: 94, h: 94, numSize: '1.6rem', theme: 'star' });
+    }
+    for (let p = 0; p < 3; p++) {
+      const ang = -Math.PI / 2 + (p * 2 * Math.PI) / 3;
+      pts.push({ x: cx + Math.cos(ang) * 95, y: cy + Math.sin(ang) * 95, rot: 0, w: 94, h: 94, numSize: '1.6rem', theme: 'star' });
+    }
+    return pts;
+  }
+
+  if (shape === 'snowflake') {
+    const flakePts = [
+      { x: 520, y: 74 },
+      { x: 520, y: 176 },
+      { x: 256, y: 226 }, { x: 444, y: 226 }, { x: 596, y: 226 }, { x: 784, y: 226 },
+      { x: 350, y: 280 }, { x: 520, y: 280 }, { x: 690, y: 280 },
+      { x: 432, y: 330 }, { x: 608, y: 330 },
+      { x: 356, y: 380 }, { x: 684, y: 380 },
+      { x: 432, y: 430 }, { x: 608, y: 430 },
+      { x: 350, y: 480 }, { x: 520, y: 480 }, { x: 690, y: 480 },
+      { x: 256, y: 534 }, { x: 444, y: 534 }, { x: 596, y: 534 }, { x: 784, y: 534 },
+      { x: 520, y: 584 },
+      { x: 520, y: 686 }
+    ];
+    return flakePts.map(p => ({
+      x: p.x,
+      y: p.y,
+      rot: 0,
+      w: 98,
+      h: 98,
+      numSize: '1.65rem',
+      theme: 'snowflake'
+    }));
+  }
+
+  if (shape === 'shaun') {
+    return [
+      { x: 520, y: 74, w: 102, h: 72, rot: 0, numSize: '1.5rem', shaun: 'wool' },
+      { x: 430, y: 138, w: 94, h: 52, rot: -18, numSize: '1.35rem', shaun: 'ear' },
+      { x: 520, y: 146, w: 84, h: 86, rot: 0, numSize: '1.55rem', shaun: 'dark' },
+      { x: 610, y: 138, w: 94, h: 52, rot: 18, numSize: '1.35rem', shaun: 'ear' },
+      { x: 520, y: 224, w: 80, h: 84, rot: 0, numSize: '1.5rem', shaun: 'dark' },
+      { x: 430, y: 312, w: 98, h: 96, rot: 0, numSize: '1.55rem', shaun: 'wool' },
+      { x: 520, y: 308, w: 102, h: 96, rot: 0, numSize: '1.55rem', shaun: 'wool' },
+      { x: 610, y: 312, w: 98, h: 96, rot: 0, numSize: '1.55rem', shaun: 'wool' },
+      { x: 336, y: 366, w: 86, h: 74, rot: -16, numSize: '1.4rem', shaun: 'wool' },
+      { x: 426, y: 404, w: 102, h: 98, rot: 0, numSize: '1.55rem', shaun: 'wool' },
+      { x: 520, y: 404, w: 104, h: 98, rot: 0, numSize: '1.55rem', shaun: 'wool' },
+      { x: 614, y: 404, w: 102, h: 98, rot: 0, numSize: '1.55rem', shaun: 'wool' },
+      { x: 704, y: 366, w: 86, h: 74, rot: 16, numSize: '1.4rem', shaun: 'wool' },
+      { x: 300, y: 448, w: 66, h: 76, rot: 12, numSize: '1.35rem', shaun: 'dark' },
+      { x: 432, y: 498, w: 100, h: 94, rot: 0, numSize: '1.55rem', shaun: 'wool' },
+      { x: 520, y: 498, w: 102, h: 94, rot: 0, numSize: '1.55rem', shaun: 'wool' },
+      { x: 608, y: 498, w: 100, h: 94, rot: 0, numSize: '1.55rem', shaun: 'wool' },
+      { x: 740, y: 448, w: 66, h: 76, rot: -12, numSize: '1.35rem', shaun: 'dark' },
+      { x: 462, y: 582, w: 66, h: 78, rot: 0, numSize: '1.4rem', shaun: 'dark' },
+      { x: 578, y: 582, w: 66, h: 78, rot: 0, numSize: '1.4rem', shaun: 'dark' },
+      { x: 462, y: 654, w: 66, h: 76, rot: 0, numSize: '1.4rem', shaun: 'dark' },
+      { x: 578, y: 654, w: 66, h: 76, rot: 0, numSize: '1.4rem', shaun: 'dark' },
+      { x: 454, y: 720, w: 82, h: 58, rot: 0, numSize: '1.35rem', shaun: 'dark' },
+      { x: 586, y: 720, w: 82, h: 58, rot: 0, numSize: '1.35rem', shaun: 'dark' }
+    ];
+  }
+
+  return pts;
+}
+
+function createDoorCard(door, extra = {}) {
+  const unlocked = isDoorUnlocked(door.day);
+  const isFav = favorites.includes(door.day);
   const card = document.createElement('div');
-  card.className = `door-card ${open ? 'unlocked' : 'locked'} ${dimmed ? 'filtered-out' : ''} ${extraClass}`.trim();
+  card.className = `door-card ${unlocked ? 'unlocked' : 'locked'}`;
+  card.dataset.day = door.day;
+
+  if (extra.shaun === 'wool') card.classList.add('shaun-wool');
+  if (extra.shaun === 'dark') card.classList.add('shaun-dark');
+  if (extra.shaun === 'ear') card.classList.add('shaun-dark', 'shaun-ear');
+  if (extra.theme) card.classList.add(`theme-${extra.theme}`);
+
+  if (onlyFavorites && !isFav) {
+    card.classList.add('filtered-out');
+  }
+
   card.innerHTML = `
+    <span class="cursor-glint"></span>
     <span class="orn-corner tl"></span>
     <span class="orn-corner br"></span>
-    ${isFav ? '<span class="fav-badge" title="Favorit">&#9733;</span>' : ''}
+    ${isFav ? '<span class="fav-badge">&#9733;</span>' : ''}
     <div class="door-num">${door.day}</div>
-    <div class="door-sub">${
-      open
+    <div class="door-sub">
+      ${unlocked
         ? `<span class="note-icon">&#9834;</span><span class="door-title-mini">${escHtml(door.title)}</span>`
-        : `<span class="crystal-icon">&#10052;</span> ${door.day}. Dez`
-    }</div>
+        : `<span class="crystal-icon">&#10052; ${door.day}. Dez</span>`
+      }
+    </div>
   `;
 
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  });
+
   card.addEventListener('click', () => {
-    if (!isDoorOpen(door.day)) {
-      showToast(`Türchen ${door.day} öffnet sich erst am ${door.day}. Dezember um 00:00 Uhr.`);
+    if (!unlocked) {
+      showToast(`Geduld! Türchen ${door.day} öffnet sich erst am ${door.day}. Dezember.`);
       return;
     }
-    openDoorModal(door);
+    openDoor(door);
   });
 
   return card;
 }
 
-function renderCalendar() {
-  updateAtmosphere();
-  renderEnsembleStrip();
-  const stageScroll = document.querySelector('.stage-scroll');
+function updateMobileStageScale() {
   const stage = document.getElementById('calendarStage');
-  stage.innerHTML = '';
-
-  const isClassic = activeShape === 'classic';
-  stage.classList.toggle('is-classic', isClassic);
-  if (stageScroll) {
-    stageScroll.classList.toggle('no-scroll', isClassic);
-  }
-
-  if (isClassic) {
-    const grid = document.createElement('div');
-    grid.className = 'classic-grid';
-    doorOrder.forEach(num => {
-      const door = doors.find(d => d.day === num);
-      grid.appendChild(buildDoorCard(door));
-    });
-    stage.appendChild(grid);
-    return;
-  }
-
-  if (GRID_SHAPES[activeShape]) {
-    const cfg = GRID_SHAPES[activeShape];
-    const grid = document.createElement('div');
-    grid.className = 'grid-shape';
-    grid.style.gridTemplateColumns = `repeat(${cfg.cols}, 112px)`;
-    doorOrder.forEach((num, idx) => {
-      const door = doors.find(d => d.day === num);
-      const pos = cfg.slots[idx];
-      let themeClass = '';
-      if (activeShape === 'heart') {
-        themeClass = 'theme-heart';
-      } else if (activeShape === 'tree') {
-        themeClass = pos.r === 6 ? 'theme-trunk' : 'theme-tree';
-      }
-      const card = buildDoorCard(door, themeClass);
-      card.style.gridColumn = pos.c;
-      card.style.gridRow = pos.r;
-      grid.appendChild(card);
-    });
-    stage.appendChild(grid);
-    return;
-  }
-
-  if (activeShape === 'chaos') {
-    if (!chaosLayout || chaosLayout.length !== 24) generateChaosLayout();
-    const polarBox = document.createElement('div');
-    polarBox.className = 'polar-stage';
-    doorOrder.forEach((num, idx) => {
-      const door = doors.find(d => d.day === num);
-      const pt = chaosLayout[idx];
-      const card = buildDoorCard(door);
-      card.style.left = `${pt.x}px`;
-      card.style.top = `${pt.y}px`;
-      card.style.setProperty('--rot', `${pt.rot}deg`);
-      polarBox.appendChild(card);
-    });
-    stage.appendChild(polarBox);
-    return;
-  }
-
-  const pts = POLAR_SHAPES[activeShape];
-  if (pts) {
-    const polarBox = document.createElement('div');
-    polarBox.className = 'polar-stage';
-    const shapeTheme = activeShape === 'star'
-      ? 'theme-star'
-      : (activeShape === 'snowflake' ? 'theme-snowflake' : '');
-    doorOrder.forEach((num, idx) => {
-      const door = doors.find(d => d.day === num);
-      const pt = pts[idx];
-      const card = buildDoorCard(door, pt.extraClass || shapeTheme);
-      card.style.left = `${pt.x}px`;
-      card.style.top = `${pt.y}px`;
-      card.style.setProperty('--rot', `${pt.rot || 0}deg`);
-      if (pt.w) card.style.setProperty('--card-w', `${pt.w}px`);
-      if (pt.h) card.style.setProperty('--card-h', `${pt.h}px`);
-      if (pt.w && pt.w < 80) card.style.setProperty('--num-size', '1.55rem');
-      polarBox.appendChild(card);
-    });
-    stage.appendChild(polarBox);
+  if (!stage) return;
+  if (window.innerWidth <= 820 && activeShape !== 'classic') {
+    const availW = Math.max(280, window.innerWidth - 24);
+    const scale = Math.min(0.88, availW / 1040);
+    stage.style.setProperty('--mobile-scale', scale.toFixed(3));
+    stage.classList.add('has-symbol-scale');
+  } else {
+    stage.style.removeProperty('--mobile-scale');
+    stage.classList.remove('has-symbol-scale');
   }
 }
 
-// Audio-Player, WebAudio-Synth, Loop, Beat-Aura & WAV-Generator
-let audioCtx = null;
-let analyserNode = null;
-let analyserData = null;
-let mediaSourceConnected = false;
-let synthBeatLevel = 0;
-let synthTimer = null;
-let progressTimer = null;
-let waveRaf = null;
-let isPlaying = false;
-let synthElapsed = 0;
-const SYNTH_DURATION = 16;
+function renderCalendar() {
+  const stage = document.getElementById('calendarStage');
+  const stageScroll = stage.parentElement;
+  stage.innerHTML = '';
+  const orderedDoors = doorOrder.map(idx => doors[idx]);
 
-function setBeatEnergy(val) {
-  const clamped = Math.max(0, Math.min(1, val));
-  document.documentElement.style.setProperty('--beat-energy', clamped.toFixed(3));
+  if (activeShape === 'classic') {
+    stage.classList.add('is-classic');
+    if (stageScroll) stageScroll.classList.add('no-scroll');
+    const grid = document.createElement('div');
+    grid.className = 'classic-grid';
+    orderedDoors.forEach(d => grid.appendChild(createDoorCard(d)));
+    stage.appendChild(grid);
+    updateMobileStageScale();
+    return;
+  }
+
+  stage.classList.remove('is-classic');
+  if (stageScroll) stageScroll.classList.remove('no-scroll');
+
+  const polar = document.createElement('div');
+  polar.className = 'polar-stage';
+  const coords = getPolarCoords(activeShape);
+
+  orderedDoors.forEach((d, idx) => {
+    const pt = coords[idx] || { x: 520, y: 380, rot: 0 };
+    const card = createDoorCard(d, { shaun: pt.shaun, theme: pt.theme });
+    card.style.left = `${pt.x}px`;
+    card.style.top = `${pt.y}px`;
+    card.style.setProperty('--rot', `${pt.rot || 0}deg`);
+    if (pt.w) card.style.setProperty('--card-w', `${pt.w}px`);
+    if (pt.h) card.style.setProperty('--card-h', `${pt.h}px`);
+    if (pt.numSize) card.style.setProperty('--num-size', pt.numSize);
+    polar.appendChild(card);
+  });
+
+  stage.appendChild(polar);
+  updateMobileStageScale();
 }
 
 function initWaveBars() {
-  const container = document.getElementById('waveBars');
-  container.innerHTML = '';
-  for (let i = 0; i < 24; i++) {
+  const wrap = document.getElementById('waveBars');
+  wrap.innerHTML = '';
+  for (let i = 0; i < 32; i++) {
     const bar = document.createElement('div');
     bar.className = 'wave-bar';
-    container.appendChild(bar);
+    wrap.appendChild(bar);
   }
 }
 
-function animateWave() {
-  const bars = document.querySelectorAll('#waveBars .wave-bar');
-  if (!isPlaying) {
-    bars.forEach(b => b.style.height = '5px');
-    synthBeatLevel = 0;
-    setBeatEnergy(0);
-    return;
-  }
+function updateModalFavButton() {
+  if (!currentDoor) return;
+  const btn = document.getElementById('favToggleBtn');
+  const isFav = favorites.includes(currentDoor.day);
+  btn.classList.toggle('fav-active', isFav);
+  btn.innerHTML = isFav ? '&#9733; Favorit gespeichert' : '&#9733; Favorit';
+}
 
-  let energy = 0;
-  if (analyserNode && analyserData && mediaSourceConnected) {
-    analyserNode.getByteFrequencyData(analyserData);
-    let sum = 0;
-    const bins = Math.min(28, analyserData.length);
-    for (let i = 0; i < bins; i++) sum += analyserData[i];
-    energy = Math.min(1, (sum / (bins * 255)) * 1.85);
-    bars.forEach((b, i) => {
-      const val = analyserData[(i * 2) % analyserData.length] / 255;
-      b.style.height = (5 + Math.round(val * 26)) + 'px';
-    });
+function openDoor(door) {
+  currentDoor = door;
+  stopPlayback();
+
+  const stage = document.getElementById('calendarStage');
+  stage.classList.add('has-spotlight');
+  document.querySelectorAll('.door-card').forEach(c => {
+    c.classList.toggle('spotlight-door', Number(c.dataset.day) === door.day);
+  });
+
+  document.getElementById('modalDay').textContent = `Türchen ${door.day} · ${door.day}. Dezember 2026`;
+  document.getElementById('modalTitle').textContent = door.title;
+  document.getElementById('modalNote').textContent = door.note;
+  updateModalFavButton();
+
+  const finaleBox = document.getElementById('finaleProgram');
+  const finaleList = document.getElementById('finaleProgramList');
+  if (door.day === 24) {
+    finaleBox.classList.add('visible');
+    finaleList.innerHTML = doors.map(d => `
+      <div class="program-row ${d.day === 24 ? 'is-finale' : ''}">
+        <div><span class="program-day-num">${String(d.day).padStart(2, '0')}.</span>${escHtml(d.title)}</div>
+      </div>
+    `).join('');
   } else {
-    synthBeatLevel *= 0.91;
-    const pulse = Math.sin(Date.now() / 160) * 0.5 + 0.5;
-    energy = Math.min(1, synthBeatLevel * 0.85 + pulse * 0.25);
-    bars.forEach((b, i) => {
-      const h = 6 + Math.round((Math.sin(Date.now() / 150 + i * 0.62) * 0.5 + 0.5) * (14 + energy * 14));
-      b.style.height = h + 'px';
-    });
+    finaleBox.classList.remove('visible');
   }
 
-  setBeatEnergy(energy);
-  waveRaf = requestAnimationFrame(animateWave);
+  const audioEl = document.getElementById('audioEl');
+  const caption = document.getElementById('playerCaption');
+  document.getElementById('seekFill').style.width = '0%';
+  document.getElementById('curTime').textContent = '0:00';
+  document.getElementById('playBtn').innerHTML = '&#9654;';
+
+  const cleanUrl = (door.audioUrl || '').trim().replace(/\\/g, '/');
+  if (cleanUrl) {
+    audioEl.src = cleanUrl;
+    audioEl.loop = isLooping;
+    document.getElementById('durTime').textContent = '--:--';
+    caption.textContent = 'Komposition abspielen';
+  } else {
+    audioEl.removeAttribute('src');
+    document.getElementById('durTime').textContent = formatTime(SYNTH_DURATION);
+    caption.textContent = 'Sanfte Klangvorschau (eigene MP3 im Editor hinterlegbar)';
+  }
+
+  document.getElementById('doorModal').classList.add('open');
 }
 
-function formatTime(sec) {
-  const s = Math.max(0, Math.floor(sec));
-  return `${Math.floor(s / 60)}:${(s % 60 < 10 ? '0' : '')}${s % 60}`;
+function closeDoorModal() {
+  stopPlayback();
+  document.getElementById('doorModal').classList.remove('open');
+  const stage = document.getElementById('calendarStage');
+  if (stage) stage.classList.remove('has-spotlight');
+  document.querySelectorAll('.door-card.spotlight-door').forEach(c => c.classList.remove('spotlight-door'));
 }
 
 function stopPlayback() {
-  const audioEl = document.getElementById('audioEl');
-  audioEl.pause();
-  audioEl.currentTime = 0;
-  clearInterval(synthTimer);
-  clearInterval(progressTimer);
-  cancelAnimationFrame(waveRaf);
   isPlaying = false;
+  document.body.classList.remove('is-playing-music');
+  document.documentElement.style.setProperty('--beat-energy', '0');
+  const audioEl = document.getElementById('audioEl');
+  if (audioEl) {
+    audioEl.pause();
+    if (audioEl.src) audioEl.currentTime = 0;
+  }
+  if (synthTimer) {
+    clearInterval(synthTimer);
+    synthTimer = null;
+  }
   synthElapsed = 0;
-  synthBeatLevel = 0;
-  setBeatEnergy(0);
+  cancelAnimationFrame(waveRaf);
   document.getElementById('playBtn').innerHTML = '&#9654;';
-  document.getElementById('seekFill').style.width = '0%';
-  document.getElementById('curTime').textContent = '0:00';
-  animateWave();
+  document.querySelectorAll('.wave-bar').forEach(b => { b.style.height = '5px'; });
 }
 
-function triggerPianoNote(freq) {
+function animateWave() {
+  const bars = document.querySelectorAll('.wave-bar');
+  function tick() {
+    if (!isPlaying) return;
+    let energy = 0;
+
+    if (analyserNode && analyserData && currentDoor && currentDoor.audioUrl) {
+      analyserNode.getByteFrequencyData(analyserData);
+      let sum = 0;
+      bars.forEach((bar, i) => {
+        const bin = analyserData[Math.min(analyserData.length - 1, Math.floor(i * 1.3))] || 0;
+        const norm = bin / 255;
+        sum += norm;
+        bar.style.height = `${Math.max(4, Math.round(4 + norm * 28))}px`;
+      });
+      energy = Math.min(1, (sum / bars.length) * 1.45);
+    } else {
+      const t = performance.now() / 165;
+      bars.forEach((bar, i) => {
+        const h = 6 + Math.abs(Math.sin(t + i * 0.45)) * 22;
+        bar.style.height = `${Math.round(h)}px`;
+      });
+      energy = 0.25 + Math.abs(Math.sin(t * 0.85)) * 0.55;
+    }
+
+    document.documentElement.style.setProperty('--beat-energy', energy.toFixed(3));
+    waveRaf = requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+function playChordPulse(freqs) {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
-    synthBeatLevel = 1;
     const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const osc2 = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'triangle';
-    osc2.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-    osc2.frequency.setValueAtTime(freq * 2, now);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.exponentialRampToValueAtTime(0.11, now + 0.045);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
-    osc.connect(gain);
-    osc2.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc2.start(now);
-    osc.stop(now + 1.5);
-    osc2.stop(now + 1.5);
+    freqs.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = idx === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.22);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.22);
+      gain.gain.exponentialRampToValueAtTime(0.045, now + idx * 0.22 + 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.22 + 2.3);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.22);
+      osc.stop(now + idx * 0.22 + 2.4);
+    });
   } catch (e) {}
 }
 
 function startSynthPreview(door) {
-  const notes = (door.chord && door.chord.length) ? door.chord : [261.63, 329.63, 392.00, 493.88];
-  let idx = 0;
-  triggerPianoNote(notes[0]);
-  synthTimer = setInterval(() => {
-    idx = (idx + 1) % notes.length;
-    triggerPianoNote(notes[idx]);
-  }, 880);
+  isPlaying = true;
+  document.body.classList.add('is-playing-music');
+  document.getElementById('playBtn').innerHTML = '&#10074;&#10074;';
+  const chord = door.chord || [261.63, 329.63, 392.00, 523.25];
+  playChordPulse(chord);
+  synthStartStamp = performance.now() - synthElapsed * 1000;
+  let lastBeat = Math.floor(synthElapsed / 3.2);
 
-  progressTimer = setInterval(() => {
-    synthElapsed += 0.1;
+  synthTimer = setInterval(() => {
+    if (!isPlaying) return;
+    synthElapsed = (performance.now() - synthStartStamp) / 1000;
+    const beat = Math.floor(synthElapsed / 3.2);
+    if (beat > lastBeat && synthElapsed < SYNTH_DURATION - 1) {
+      lastBeat = beat;
+      playChordPulse(chord);
+    }
+    const pct = Math.min(100, (synthElapsed / SYNTH_DURATION) * 100);
+    document.getElementById('seekFill').style.width = `${pct}%`;
+    document.getElementById('curTime').textContent = formatTime(Math.min(SYNTH_DURATION, synthElapsed));
     if (synthElapsed >= SYNTH_DURATION) {
       if (isLooping) {
         synthElapsed = 0;
+        synthStartStamp = performance.now();
+        lastBeat = 0;
+        playChordPulse(chord);
       } else {
         stopPlayback();
-        return;
       }
     }
-    document.getElementById('seekFill').style.width = `${(synthElapsed / SYNTH_DURATION) * 100}%`;
-    document.getElementById('curTime').textContent = formatTime(synthElapsed);
-  }, 100);
+  }, 80);
 
-  isPlaying = true;
-  document.getElementById('playBtn').innerHTML = '&#10074;&#10074;';
   animateWave();
 }
 
 function createWavBlob(chord) {
   const sampleRate = 22050;
-  const duration = 8;
+  const duration = 6;
   const numSamples = sampleRate * duration;
   const buffer = new ArrayBuffer(44 + numSamples * 2);
   const view = new DataView(buffer);
-  const writeAscii = (off, str) => {
-    for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+
+  const writeStr = (offset, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
   };
 
-  writeAscii(0, 'RIFF');
+  writeStr(0, 'RIFF');
   view.setUint32(4, 36 + numSamples * 2, true);
-  writeAscii(8, 'WAVE');
-  writeAscii(12, 'fmt ');
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
   view.setUint32(16, 16, true);
   view.setUint16(20, 1, true);
   view.setUint16(22, 1, true);
@@ -2190,379 +2201,372 @@ function createWavBlob(chord) {
   view.setUint32(28, sampleRate * 2, true);
   view.setUint16(32, 2, true);
   view.setUint16(34, 16, true);
-  writeAscii(36, 'data');
+  writeStr(36, 'data');
   view.setUint32(40, numSamples * 2, true);
 
-  const notes = (chord && chord.length) ? chord : [261.63, 329.63, 392.00, 493.88];
-  const stepLen = 0.8;
+  const freqs = chord && chord.length ? chord : [261.63, 329.63, 392.00, 523.25];
   for (let i = 0; i < numSamples; i++) {
     const t = i / sampleRate;
-    const step = Math.floor(t / stepLen);
-    const localT = t - step * stepLen;
-    const freq = notes[step % notes.length];
-    const env = Math.min(1, localT / 0.04) * Math.exp(-2.6 * localT);
-    const sample = (Math.sin(2 * Math.PI * freq * t) + 0.35 * Math.sin(4 * Math.PI * freq * t)) * env * 0.25;
+    let sample = 0;
+    freqs.forEach((f, idx) => {
+      const start = idx * 0.25;
+      if (t >= start) {
+        const localT = t - start;
+        const env = Math.min(1, localT / 0.12) * Math.exp(-localT * 0.55);
+        sample += Math.sin(2 * Math.PI * f * localT) * env * 0.22;
+      }
+    });
     const clamped = Math.max(-1, Math.min(1, sample));
-    view.setInt16(44 + i * 2, clamped < 0 ? clamped * 0x8000 : clamped * 0x7FFF, true);
+    view.setInt16(44 + i * 2, clamped * 32767, true);
   }
   return new Blob([buffer], { type: 'audio/wav' });
 }
 
-function updateModalFavButton() {
-  const btn = document.getElementById('favToggleBtn');
-  if (!btn || !currentDoor) return;
-  const isFav = favorites.includes(currentDoor.day);
-  btn.classList.toggle('fav-active', isFav);
-  btn.innerHTML = isFav ? '&#9733; Favorit gespeichert' : '&#9734; Favorit';
-}
-
-function openDoorModal(door) {
-  stopPlayback();
-  currentDoor = door;
-  finaleActive = door.day === 24;
-  renderEnsembleStrip();
-
-  document.getElementById('modalDay').textContent = `${door.day}. Dezember 2026`;
-  document.getElementById('modalTitle').textContent = door.title;
-  document.getElementById('modalNote').textContent = door.note;
-  document.getElementById('sheetTitle').textContent = `Nr. ${door.day} – ${door.title}`;
-  document.getElementById('sheetTempo').textContent = door.tempo || 'Moderato';
-
-  const tagsEl = document.getElementById('modalTags');
-  tagsEl.innerHTML = '';
-  const insts = (Array.isArray(door.instruments) && door.instruments.length) ? door.instruments : ['Piano'];
-  insts.forEach(inst => {
-    const meta = ENSEMBLE_INSTRUMENTS.find(e => e.name === inst);
-    const chip = document.createElement('span');
-    chip.className = 'inst-tag';
-    chip.innerHTML = `${meta ? meta.icon + ' ' : ''}${escHtml(inst)}`;
-    tagsEl.appendChild(chip);
-  });
-
-  updateModalFavButton();
-
-  // Konzertprogramm-Rückblick nur am 24. Dezember einblenden
-  const programBox = document.getElementById('finaleProgram');
-  const programList = document.getElementById('finaleProgramList');
-  if (finaleActive) {
-    programList.innerHTML = '';
-    doors.forEach(d => {
-      const row = document.createElement('div');
-      row.className = `program-row ${d.day === 24 ? 'is-finale' : ''}`;
-      const dInsts = (Array.isArray(d.instruments) && d.instruments.length) ? d.instruments.join(', ') : 'Piano';
-      row.innerHTML = `
-        <span class="program-day-title"><span class="program-day-num">${String(d.day).padStart(2, '0')}.</span>${escHtml(d.title)}</span>
-        <span class="program-insts">${escHtml(dInsts)}</span>
-      `;
-      programList.appendChild(row);
-    });
-    programBox.classList.add('visible');
-  } else {
-    programBox.classList.remove('visible');
-  }
-
-  const audioEl = document.getElementById('audioEl');
-  audioEl.loop = isLooping;
-  const caption = document.getElementById('playerCaption');
-  if (door.audioUrl && door.audioUrl.trim()) {
-    audioEl.crossOrigin = 'anonymous';
-    audioEl.src = door.audioUrl.trim();
-    document.getElementById('durTime').textContent = '0:00';
-    caption.textContent = 'Originalaufnahme';
-  } else {
-    audioEl.removeAttribute('src');
-    document.getElementById('durTime').textContent = formatTime(SYNTH_DURATION);
-    caption.textContent = 'Klavier-Klangvorschau (bis MP3 hinterlegt ist)';
-  }
-
-  document.getElementById('doorModal').classList.add('open');
-}
-
-function openComposerEditor() {
-  const waInput = document.getElementById('waPhoneInput');
-  if (waInput) {
-    waInput.value = settings.whatsappPhone || '';
-    waInput.oninput = e => {
-      settings.whatsappPhone = e.target.value.replace(/[^0-9]/g, '');
-      saveSettings();
-    };
-  }
-
+function renderEditor() {
   const list = document.getElementById('editorList');
   list.innerHTML = '';
-  doors.forEach((door, idx) => {
-    const checkboxes = ENSEMBLE_INSTRUMENTS.map(inst => {
-      const checked = Array.isArray(door.instruments) && door.instruments.includes(inst.name) ? 'checked' : '';
-      return `<label class="editor-inst-chip"><input type="checkbox" data-idx="${idx}" data-inst="${inst.name}" ${checked}> ${inst.icon} ${inst.name}</label>`;
-    }).join('');
 
+  doors.forEach((door, idx) => {
     const card = document.createElement('div');
     card.className = 'editor-card';
     card.innerHTML = `
-      <h4>Türchen ${door.day}</h4>
+      <h4>Türchen ${door.day} (${door.day}. Dezember)</h4>
       <div class="editor-grid">
-        <input type="text" data-idx="${idx}" data-key="title" placeholder="Titel" value="${escHtml(door.title)}">
-        <input type="text" data-idx="${idx}" data-key="tempo" placeholder="Tempo (z. B. Andante)" value="${escHtml(door.tempo || '')}">
-        <input type="text" class="span-full" data-idx="${idx}" data-key="audioUrl" placeholder="MP3-Pfad (z. B. audio/tag${String(door.day).padStart(2, '0')}.mp3)" value="${escHtml(door.audioUrl || '')}">
-        <div class="editor-insts">${checkboxes}</div>
-        <textarea rows="2" class="span-full" data-idx="${idx}" data-key="note" placeholder="Persönliche Notiz">${escHtml(door.note)}</textarea>
+        <input type="text" data-field="title" value="${escHtml(door.title)}" placeholder="Stücktitel">
+        <input type="text" data-field="audioUrl" value="${escHtml(door.audioUrl)}" placeholder="Audio-Link oder Pfad (z. B. audio/tag01.wav)">
+        <textarea class="span-full" rows="2" data-field="note" placeholder="Persönliche Nachricht für Lena">${escHtml(door.note)}</textarea>
       </div>
     `;
+
+    card.querySelectorAll('input[data-field], textarea[data-field]').forEach(el => {
+      el.addEventListener('input', () => {
+        let val = el.value;
+        if (el.dataset.field === 'audioUrl') val = val.replace(/\\/g, '/');
+        doors[idx][el.dataset.field] = val;
+        saveData();
+        renderCalendar();
+      });
+    });
+
     list.appendChild(card);
   });
-
-  list.querySelectorAll('input[type="text"], textarea').forEach(el => {
-    el.addEventListener('input', e => {
-      doors[Number(e.target.dataset.idx)][e.target.dataset.key] = e.target.value;
-      saveData();
-      renderCalendar();
-    });
-  });
-
-  list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-    cb.addEventListener('change', e => {
-      const idx = Number(e.target.dataset.idx);
-      const inst = e.target.dataset.inst;
-      if (!Array.isArray(doors[idx].instruments)) doors[idx].instruments = [];
-      if (e.target.checked) {
-        if (!doors[idx].instruments.includes(inst)) doors[idx].instruments.push(inst);
-      } else {
-        doors[idx].instruments = doors[idx].instruments.filter(item => item !== inst);
-      }
-      saveData();
-      renderCalendar();
-    });
-  });
-
-  document.getElementById('editorModal').classList.add('open');
 }
 
-function startSnowfall() {
+function initModalGoldDust() {
+  const box = document.getElementById('modalGoldDust');
+  if (!box) return;
+  box.innerHTML = '';
+  for (let i = 0; i < 18; i++) {
+    const spark = document.createElement('span');
+    spark.className = 'gold-spark';
+    const size = 2.5 + Math.random() * 3.5;
+    spark.style.width = `${size}px`;
+    spark.style.height = `${size}px`;
+    spark.style.left = `${6 + Math.random() * 88}%`;
+    spark.style.animationDuration = `${4.5 + Math.random() * 4.5}s`;
+    spark.style.animationDelay = `${Math.random() * 5}s`;
+    spark.style.setProperty('--drift-x', `${(Math.random() - 0.5) * 44}px`);
+    box.appendChild(spark);
+  }
+}
+
+function initSnow() {
   const canvas = document.getElementById('snowCanvas');
   const ctx = canvas.getContext('2d');
   let w = canvas.width = window.innerWidth;
   let h = canvas.height = window.innerHeight;
-  let pointer = { x: -9999, y: -9999, active: false };
+  const symbols = ['♪', '♫', '♩'];
+
+  const mouse = { x: -9999, y: -9999, vx: 0, vy: 0, lastX: null, lastY: null };
+  window.addEventListener('mousemove', e => {
+    if (mouse.lastX !== null) {
+      mouse.vx = e.clientX - mouse.lastX;
+      mouse.vy = e.clientY - mouse.lastY;
+    }
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    mouse.lastX = e.clientX;
+    mouse.lastY = e.clientY;
+  });
+  window.addEventListener('mouseleave', () => {
+    mouse.x = -9999;
+    mouse.y = -9999;
+    mouse.lastX = null;
+    mouse.lastY = null;
+  });
+  window.addEventListener('touchmove', e => {
+    if (e.touches && e.touches[0]) {
+      const t = e.touches[0];
+      if (mouse.lastX !== null) {
+        mouse.vx = t.clientX - mouse.lastX;
+        mouse.vy = t.clientY - mouse.lastY;
+      }
+      mouse.x = t.clientX;
+      mouse.y = t.clientY;
+      mouse.lastX = t.clientX;
+      mouse.lastY = t.clientY;
+    }
+  }, { passive: true });
+  window.addEventListener('touchend', () => {
+    mouse.x = -9999;
+    mouse.y = -9999;
+    mouse.lastX = null;
+    mouse.lastY = null;
+  });
+
+  const particles = Array.from({ length: 68 }, (_, i) => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    r: 1.2 + Math.random() * 2.5,
+    s: 0.32 + Math.random() * 0.72,
+    d: Math.random() * Math.PI * 2,
+    px: 0,
+    py: 0,
+    isNote: i % 8 === 0,
+    sym: symbols[i % symbols.length]
+  }));
 
   window.addEventListener('resize', () => {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
   });
 
-  window.addEventListener('mousemove', e => {
-    pointer.x = e.clientX;
-    pointer.y = e.clientY;
-    pointer.active = true;
-  }, { passive: true });
-
-  window.addEventListener('touchmove', e => {
-    if (e.touches && e.touches[0]) {
-      pointer.x = e.touches[0].clientX;
-      pointer.y = e.touches[0].clientY;
-      pointer.active = true;
-    }
-  }, { passive: true });
-
-  window.addEventListener('touchend', () => { pointer.active = false; }, { passive: true });
-  document.addEventListener('mouseleave', () => { pointer.active = false; });
-
-  const particles = Array.from({ length: 115 }, () => ({
-    x: Math.random() * w,
-    y: Math.random() * h,
-    r: Math.random() * 2.4 + 0.75,
-    vy: Math.random() * 0.72 + 0.24,
-    vx: (Math.random() - 0.5) * 0.34,
-    wx: 0,
-    wy: 0,
-    phase: Math.random() * Math.PI * 2,
-    isGold: Math.random() < 0.26,
-    alpha: Math.random() * 0.55 + 0.24
-  }));
-
-  // 24 Hintergrund-Sterne, die im Laufe des Dezembers nach und nach am Nachthimmel aufgehen
-  const bgStars = Array.from({ length: 24 }, (_, idx) => ({
-    rx: ((idx * 73 + 19) % 92 + 4) / 100,
-    ry: ((idx * 41 + 11) % 34 + 3) / 100,
-    size: (idx % 3 === 0) ? 2.1 : 1.45,
-    twinkleOffset: idx * 0.9
-  }));
-
-  (function frame() {
+  function draw() {
     ctx.clearRect(0, 0, w, h);
-    const { openCount } = getAtmosphereProgress();
-
-    // Wachsende Goldsterne am Nachthimmel (1 Stern pro geöffnetem Türchen)
-    const nowSec = Date.now() / 1000;
-    for (let s = 0; s < openCount && s < bgStars.length; s++) {
-      const st = bgStars[s];
-      const sx = st.rx * w;
-      const sy = st.ry * h;
-      const twinkle = 0.32 + 0.28 * Math.sin(nowSec * 1.6 + st.twinkleOffset);
-      ctx.beginPath();
-      ctx.arc(sx, sy, st.size, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(245, 215, 127, ${twinkle.toFixed(3)})`;
-      ctx.fill();
-    }
+    const boost = isPlaying ? 1.55 : 1;
+    const pushRadius = 115;
 
     for (const p of particles) {
-      p.phase += 0.015;
+      p.d += 0.011 * boost;
+      p.y += p.s * boost;
+      p.x += Math.sin(p.d) * 0.34;
 
-      if (pointer.active) {
-        const dx = p.x - pointer.x;
-        const dy = p.y - pointer.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 0 && dist < 125) {
-          const force = (1 - dist / 125) * 1.15;
-          p.wx += (dx / dist) * force;
-          p.wy += (dy / dist) * force * 0.6;
-        }
+      const dx = p.x - mouse.x;
+      const dy = p.y - mouse.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < pushRadius && dist > 0.1) {
+        const force = (1 - dist / pushRadius);
+        const nx = dx / dist;
+        const ny = dy / dist;
+        p.px += nx * force * 2.6 + mouse.vx * force * 0.12;
+        p.py += ny * force * 2.1 + mouse.vy * force * 0.1;
       }
 
-      p.wx *= 0.92;
-      p.wy *= 0.92;
-      p.y += p.vy + p.wy;
-      p.x += p.vx + Math.sin(p.phase) * 0.24 + p.wx;
+      p.x += p.px;
+      p.y += p.py;
+      p.px *= 0.91;
+      p.py *= 0.91;
 
-      if (p.y > h + 6) { p.y = -4; p.x = Math.random() * w; }
-      if (p.y < -12) { p.y = h + 4; }
-      if (p.x > w + 6) p.x = -4;
-      if (p.x < -6) p.x = w + 4;
+      if (p.y > h + 12) { p.y = -10; p.x = Math.random() * w; p.px = 0; p.py = 0; }
+      if (p.x > w + 12) p.x = -12;
+      if (p.x < -12) p.x = w + 12;
 
-      const goldLook = p.isGold || finaleActive;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, finaleActive ? p.r * 1.15 : p.r, 0, Math.PI * 2);
-      ctx.fillStyle = goldLook
-        ? `rgba(242, 204, 102, ${Math.min(0.95, p.alpha + (finaleActive ? 0.22 : 0))})`
-        : `rgba(246, 244, 238, ${p.alpha})`;
-      ctx.fill();
+      if (p.isNote) {
+        ctx.font = `${12 + p.r * 2}px Georgia, serif`;
+        ctx.fillStyle = isPlaying ? 'rgba(245, 215, 127, 0.52)' : 'rgba(245, 215, 127, 0.25)';
+        ctx.fillText(p.sym, p.x, p.y);
+      } else {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(241, 245, 255, 0.42)';
+        ctx.fill();
+      }
     }
-    requestAnimationFrame(frame);
-  })();
+    mouse.vx *= 0.8;
+    mouse.vy *= 0.8;
+    requestAnimationFrame(draw);
+  }
+  draw();
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function initCustomCursor() {
+  const layer = document.getElementById('customCursorLayer');
+  const dot = document.getElementById('cursorDot');
+  const ring = document.getElementById('cursorRing');
+  if (!layer || !dot || !ring) return;
+
+  let targetX = -100, targetY = -100;
+  let ringX = -100, ringY = -100;
+  let visible = false;
+  let lastSparkTime = 0;
+
+  window.addEventListener('mousemove', e => {
+    targetX = e.clientX;
+    targetY = e.clientY;
+    dot.style.transform = `translate3d(${targetX - 3.5}px, ${targetY - 3.5}px, 0)`;
+
+    if (!visible) {
+      ringX = targetX;
+      ringY = targetY;
+      visible = true;
+      layer.classList.add('visible');
+    }
+
+    const interactive = e.target.closest('button, a, label, input, textarea, .door-card, .seek-track, .dedication-line');
+    layer.classList.toggle('is-hovering', Boolean(interactive));
+
+    const now = performance.now();
+    if (now - lastSparkTime > 75) {
+      lastSparkTime = now;
+      const spark = document.createElement('span');
+      spark.className = 'cursor-trail-spark';
+      spark.style.left = `${targetX}px`;
+      spark.style.top = `${targetY}px`;
+      spark.style.setProperty('--dx', `${(Math.random() - 0.5) * 18}px`);
+      spark.style.setProperty('--dy', `${6 + Math.random() * 14}px`);
+      layer.appendChild(spark);
+      setTimeout(() => spark.remove(), 680);
+    }
+  });
+
+  window.addEventListener('mousedown', () => layer.classList.add('is-pressed'));
+  window.addEventListener('mouseup', () => layer.classList.remove('is-pressed'));
+  document.addEventListener('mouseleave', () => {
+    visible = false;
+    layer.classList.remove('visible');
+  });
+
+  function renderCursorLoop() {
+    ringX += (targetX - ringX) * 0.22;
+    ringY += (targetY - ringY) * 0.22;
+    ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+    requestAnimationFrame(renderCursorLoop);
+  }
+  renderCursorLoop();
+}
+
+window.onload = function() {
   const tplEl = document.getElementById('cleanTemplateSource');
   if (tplEl && !tplEl.textContent) {
     tplEl.textContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
   }
 
+  updateTimeOfDayMood();
   loadData();
-  computeDoorOrder();
-  generateChaosLayout();
   initWaveBars();
-  startSnowfall();
-  updateCountdown();
-  setInterval(updateCountdown, 1000);
+  initModalGoldDust();
+  initCustomCursor();
   renderCalendar();
+  window.addEventListener('resize', updateMobileStageScale);
+  updateCountdown();
+  setInterval(() => {
+    updateCountdown();
+    updateTimeOfDayMood();
+  }, 1000);
+  initSnow();
 
-  // Formen-Auswahl (inkl. Neu-Verwürfeln bei erneutem Klick auf "Durcheinander")
   document.querySelectorAll('.shape-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       activeShape = btn.dataset.shape;
-      if (activeShape === 'chaos') {
-        generateChaosLayout();
-      }
+      if (activeShape === 'chaos') generateChaosLayout();
       renderCalendar();
     });
   });
 
-  // Zahlen mischen Toggle (verwürfelt auch "Durcheinander" neu)
   const shuffleCheck = document.getElementById('shuffleCheck');
   const shuffleToggle = document.getElementById('shuffleToggle');
   shuffleCheck.addEventListener('change', () => {
     isShuffled = shuffleCheck.checked;
     shuffleToggle.classList.toggle('is-on', isShuffled);
     computeDoorOrder();
-    if (activeShape === 'chaos') {
-      generateChaosLayout();
-    }
+    if (activeShape === 'chaos') generateChaosLayout();
     renderCalendar();
   });
 
-  // Favoriten-Filter
   const favFilterBtn = document.getElementById('favFilterBtn');
   favFilterBtn.addEventListener('click', () => {
     onlyFavorites = !onlyFavorites;
     favFilterBtn.classList.toggle('active', onlyFavorites);
     if (onlyFavorites && favorites.length === 0) {
-      showToast('Noch keine Favoriten markiert – klicke in einem Türchen auf den Stern.');
+      showToast('Noch keine Favoriten markiert – öffne ein Türchen und klicke auf ★ Favorit.');
     }
     renderCalendar();
   });
 
-  // Favorit speichern im Modal
-  document.getElementById('favToggleBtn').addEventListener('click', () => {
-    if (!currentDoor) return;
-    const pos = favorites.indexOf(currentDoor.day);
-    if (pos >= 0) {
-      favorites.splice(pos, 1);
-      showToast(`Türchen ${currentDoor.day} aus Favoriten entfernt`);
-    } else {
-      favorites.push(currentDoor.day);
-      showToast(`Türchen ${currentDoor.day} als Favorit gespeichert!`);
+  let clickCount = 0, clickTimer = null;
+  document.getElementById('secretTrigger').addEventListener('click', () => {
+    clickCount++;
+    clearTimeout(clickTimer);
+    clickTimer = setTimeout(() => { clickCount = 0; }, 900);
+    if (clickCount >= 3) {
+      clickCount = 0;
+      const bar = document.getElementById('adminBar');
+      bar.classList.toggle('visible');
+      showToast(bar.classList.contains('visible') ? 'Composer-Optionen eingeblendet.' : 'Composer-Optionen ausgeblendet.');
     }
-    saveFavorites();
-    updateModalFavButton();
+  });
+
+  const previewBtn = document.getElementById('previewBtn');
+  previewBtn.addEventListener('click', () => {
+    previewMode = !previewMode;
+    previewBtn.textContent = `Vorschau-Modus: ${previewMode ? 'An (Alle offen)' : 'Aus'}`;
     renderCalendar();
+    updateCountdown();
   });
 
-  // Loop-Button (↻) im Player
-  const loopBtn = document.getElementById('loopBtn');
-  loopBtn.addEventListener('click', () => {
-    isLooping = !isLooping;
-    loopBtn.classList.toggle('active', isLooping);
-    document.getElementById('audioEl').loop = isLooping;
-    showToast(isLooping ? 'Endlosschleife aktiviert' : 'Endlosschleife deaktiviert');
+  document.getElementById('editBtn').addEventListener('click', () => {
+    renderEditor();
+    document.getElementById('editorModal').classList.add('open');
+  });
+  document.getElementById('closeEditBtn').addEventListener('click', () => {
+    document.getElementById('editorModal').classList.remove('open');
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    doors = JSON.parse(JSON.stringify(DEFAULT_DOORS));
+    settings = { ...DEFAULT_SETTINGS };
+    saveData();
+    saveSettings();
+    renderEditor();
+    renderCalendar();
+    showToast('Auf Standardwerte zurückgesetzt.');
+  });
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const code = `const DEFAULT_DOORS = ${JSON.stringify(doors, null, 2)};`;
+    const ta = document.createElement('textarea');
+    ta.value = code;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('DEFAULT_DOORS in die Zwischenablage kopiert!');
+  });
+  document.getElementById('exportHtmlBtn').addEventListener('click', () => {
+    const tpl = document.getElementById('cleanTemplateSource');
+    let htmlStr = (tpl && tpl.textContent) ? tpl.textContent : ('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+    htmlStr = htmlStr.replace(
+      /const DEFAULT_DOORS = \[[\s\S]*?\];/,
+      `const DEFAULT_DOORS = ${JSON.stringify(doors, null, 2)};`
+    );
+    const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'index.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+    showToast('Aktualisierte index.html wurde heruntergeladen!');
   });
 
-  // Direkte WhatsApp-Reaktion im Modal
-  document.getElementById('whatsappBtn').addEventListener('click', () => {
-    if (!currentDoor) return;
-    const dayStr = String(currentDoor.day).padStart(2, '0');
-    const msg = `Habe gerade Türchen ${dayStr} („${currentDoor.title}“) gehört – `;
-    const cleanPhone = (settings.whatsappPhone || '').replace(/[^0-9]/g, '');
-    const waUrl = cleanPhone
-      ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
-      : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
-    window.open(waUrl, '_blank', 'noopener');
-  });
-
-  // Download im Modal
-  document.getElementById('downloadBtn').addEventListener('click', () => {
-    if (!currentDoor) return;
-    const slug = currentDoor.title.toLowerCase().replace(/[^a-z0-9äöüß]+/gi, '_').replace(/^_|_$/g, '');
-    const link = document.createElement('a');
-    if (currentDoor.audioUrl && currentDoor.audioUrl.trim()) {
-      link.href = currentDoor.audioUrl.trim();
-      link.download = `Tuerchen_${String(currentDoor.day).padStart(2, '0')}_${slug}.mp3`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast('Download gestartet!');
-    } else {
-      const wav = createWavBlob(currentDoor.chord);
-      const url = URL.createObjectURL(wav);
-      link.href = url;
-      link.download = `Tuerchen_${String(currentDoor.day).padStart(2, '0')}_${slug}_Vorschau.wav`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-      showToast('Klangvorschau als .wav heruntergeladen!');
-    }
-  });
-
-  // Audio-Player Steuerung
   const audioEl = document.getElementById('audioEl');
+  document.getElementById('closeDoorBtn').addEventListener('click', closeDoorModal);
+  document.getElementById('doorModal').addEventListener('click', e => {
+    if (e.target.id === 'doorModal') closeDoorModal();
+  });
+  document.getElementById('editorModal').addEventListener('click', e => {
+    if (e.target.id === 'editorModal') document.getElementById('editorModal').classList.remove('open');
+  });
+
   document.getElementById('playBtn').addEventListener('click', () => {
     if (!currentDoor) return;
     if (isPlaying) {
       stopPlayback();
       return;
     }
-    if (currentDoor.audioUrl && currentDoor.audioUrl.trim()) {
+    const url = (currentDoor.audioUrl || '').trim().replace(/\\/g, '/');
+    if (url) {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -2580,12 +2584,24 @@ document.addEventListener('DOMContentLoaded', () => {
       audioEl.loop = isLooping;
       audioEl.play().then(() => {
         isPlaying = true;
+        document.body.classList.add('is-playing-music');
         document.getElementById('playBtn').innerHTML = '&#10074;&#10074;';
         animateWave();
-      }).catch(() => startSynthPreview(currentDoor));
+      }).catch(() => {
+        showToast('Audio-Datei nicht gefunden – spiele Klangvorschau.');
+        startSynthPreview(currentDoor);
+      });
     } else {
       startSynthPreview(currentDoor);
     }
+  });
+
+  const loopBtn = document.getElementById('loopBtn');
+  loopBtn.addEventListener('click', () => {
+    isLooping = !isLooping;
+    loopBtn.classList.toggle('active', isLooping);
+    audioEl.loop = isLooping;
+    showToast(isLooping ? 'Endlosschleife aktiviert' : 'Endlosschleife deaktiviert');
   });
 
   audioEl.addEventListener('loadedmetadata', () => {
@@ -2593,117 +2609,74 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('durTime').textContent = formatTime(audioEl.duration);
     }
   });
-
   audioEl.addEventListener('timeupdate', () => {
-    if (audioEl.duration) {
+    if (isFinite(audioEl.duration) && audioEl.duration > 0) {
       document.getElementById('seekFill').style.width = `${(audioEl.currentTime / audioEl.duration) * 100}%`;
       document.getElementById('curTime').textContent = formatTime(audioEl.currentTime);
     }
   });
-
   audioEl.addEventListener('ended', () => {
     if (!isLooping) stopPlayback();
   });
 
   document.getElementById('seekTrack').addEventListener('click', e => {
-    if (audioEl.duration) {
-      const rect = e.currentTarget.getBoundingClientRect();
-      audioEl.currentTime = ((e.clientX - rect.left) / rect.width) * audioEl.duration;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    if ((currentDoor && currentDoor.audioUrl) && isFinite(audioEl.duration) && audioEl.duration > 0) {
+      audioEl.currentTime = ratio * audioEl.duration;
+    } else {
+      synthElapsed = ratio * SYNTH_DURATION;
+      document.getElementById('seekFill').style.width = `${ratio * 100}%`;
+      document.getElementById('curTime').textContent = formatTime(synthElapsed);
     }
   });
 
-  // Modals schließen
-  function closeDoorModalClean() {
-    stopPlayback();
-    finaleActive = false;
-    renderEnsembleStrip();
-    document.getElementById('doorModal').classList.remove('open');
-  }
-
-  document.getElementById('closeDoorBtn').addEventListener('click', closeDoorModalClean);
-
-  document.getElementById('doorModal').addEventListener('click', e => {
-    if (e.target.id === 'doorModal') closeDoorModalClean();
+  document.getElementById('favToggleBtn').addEventListener('click', () => {
+    if (!currentDoor) return;
+    const idx = favorites.indexOf(currentDoor.day);
+    if (idx === -1) {
+      favorites.push(currentDoor.day);
+      showToast(`Türchen ${currentDoor.day} als Favorit gespeichert ★`);
+    } else {
+      favorites.splice(idx, 1);
+      showToast(`Türchen ${currentDoor.day} aus Favoriten entfernt.`);
+    }
+    saveFavorites();
+    updateModalFavButton();
+    renderCalendar();
   });
 
-  document.getElementById('closeEditBtn').addEventListener('click', () => {
-    document.getElementById('editorModal').classList.remove('open');
-  });
+  document.getElementById('downloadBtn').addEventListener('click', () => {
+    if (!currentDoor) return;
+    const url = (currentDoor.audioUrl || '').trim();
+    const slug = (currentDoor.title || 'stueck')
+      .toLowerCase()
+      .replace(/[^a-z0-9äöüß]+/gi, '-')
+      .replace(/^-+|-+$/g, '');
+    const dayStr = String(currentDoor.day).padStart(2, '0');
 
-  document.getElementById('editorModal').addEventListener('click', e => {
-    if (e.target.id === 'editorModal') e.target.classList.remove('open');
-  });
-
-  // Geheimer Admin-Modus (?admin=1 oder 3x Klicken auf "Von Ricco für Lena")
-  const adminBar = document.getElementById('adminBar');
-  if (new URLSearchParams(window.location.search).get('admin') === '1') {
-    adminBar.classList.add('visible');
-  }
-
-  let clickCount = 0;
-  let clickResetTimer = null;
-  document.getElementById('secretTrigger').addEventListener('click', () => {
-    clickCount++;
-    clearTimeout(clickResetTimer);
-    clickResetTimer = setTimeout(() => { clickCount = 0; }, 900);
-    if (clickCount >= 3) {
-      clickCount = 0;
-      adminBar.classList.add('visible');
-      showToast('Composer-Leiste aktiviert');
+    if (url) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tag-${dayStr}-${slug || 'musik'}.mp3`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Download gestartet …');
+    } else {
+      const blob = createWavBlob(currentDoor.chord);
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = `tag-${dayStr}-${slug || 'vorschau'}.wav`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+      showToast('Klangvorschau als WAV-Datei heruntergeladen!');
     }
   });
-
-  const previewBtn = document.getElementById('previewBtn');
-  previewBtn.addEventListener('click', () => {
-    previewMode = !previewMode;
-    previewBtn.textContent = `Vorschau-Modus: ${previewMode ? 'An' : 'Aus'}`;
-    updateCountdown();
-    renderCalendar();
-  });
-
-  document.getElementById('editBtn').addEventListener('click', openComposerEditor);
-
-  document.getElementById('resetBtn').addEventListener('click', () => {
-    doors = JSON.parse(JSON.stringify(DEFAULT_DOORS));
-    saveData();
-    renderCalendar();
-    openComposerEditor();
-    showToast('Auf Standardwerte zurückgesetzt');
-  });
-
-  document.getElementById('copyBtn').addEventListener('click', () => {
-    const ta = document.createElement('textarea');
-    ta.value = `const DEFAULT_DOORS = ${JSON.stringify(doors, null, 2)};`;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    showToast('Datenblock in die Zwischenablage kopiert!');
-  });
-
-  document.getElementById('exportHtmlBtn').addEventListener('click', () => {
-    const rawTpl = document.getElementById('cleanTemplateSource')?.textContent;
-    let htmlOut = (rawTpl && rawTpl.includes('DEFAULT_DOORS'))
-      ? rawTpl
-      : ('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
-    htmlOut = htmlOut.replace(
-      /const DEFAULT_DOORS = \[[\s\S]*?\];/,
-      `const DEFAULT_DOORS = ${JSON.stringify(doors, null, 2)};`
-    );
-    htmlOut = htmlOut.replace(
-      /const DEFAULT_SETTINGS = \{[\s\S]*?\};/,
-      `const DEFAULT_SETTINGS = ${JSON.stringify(settings)};`
-    );
-    htmlOut = htmlOut
-      .replace('class="admin-bar visible"', 'class="admin-bar"')
-      .replace('class="modal-backdrop open"', 'class="modal-backdrop"');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([htmlOut], { type: 'text/html;charset=utf-8' }));
-    a.download = 'index.html';
-    a.click();
-    showToast('Fertige index.html heruntergeladen!');
-  });
-});
+};
 </script>
 </body>
 </html>
