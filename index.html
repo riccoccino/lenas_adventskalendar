@@ -1500,15 +1500,25 @@ function updateTimeOfDayMood() {
 }
 
 function updateAdventLights(now) {
+  // Echte Adventssonntage 2026: 1. Advent = 29. Nov, 2. = 6. Dez, 3. = 13. Dez, 4. = 20. Dez
+  const adventDates = [
+    new Date(2026, 10, 29, 0, 0, 0),
+    new Date(2026, 11, 6, 0, 0, 0),
+    new Date(2026, 11, 13, 0, 0, 0),
+    new Date(2026, 11, 20, 0, 0, 0)
+  ];
   const unlocked = getUnlockedMaxDay(now);
-  const thresholds = [6, 13, 20, 24];
   let litCount = 0;
-  thresholds.forEach((t, idx) => {
-    const lit = unlocked >= t;
+
+  adventDates.forEach((date, idx) => {
+    const isLitByDate = now >= date;
+    const isLitByPreview = previewMode && unlocked >= [1, 6, 13, 20][idx];
+    const lit = isLitByDate || isLitByPreview;
     if (lit) litCount++;
     const orb = document.getElementById(`adventOrb${idx + 1}`);
     if (orb) orb.classList.toggle('lit', lit);
   });
+
   document.documentElement.style.setProperty('--advent-warmth', (litCount / 4).toFixed(2));
 }
 
