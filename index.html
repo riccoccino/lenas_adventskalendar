@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="de">
-<head>
+<html lang="de"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark">
 <title>Adventskalender – Für Lena</title>
-<style>
+<style class="native-dark-class-modified">
   :root {
     --bg-deep: #070b14;
     --bg-mid: #0d1526;
@@ -1272,7 +1271,7 @@
     .custom-cursor-layer { display: none !important; }
   }
 </style>
-</head>
+<link type="text/css" rel="stylesheet" id="dark-mode-custom-link"><link type="text/css" rel="stylesheet" id="dark-mode-general-link"><style lang="en" type="text/css" id="dark-mode-custom-style"></style><style lang="en" type="text/css" id="dark-mode-native-style"></style><style lang="en" type="text/css" id="dark-mode-native-sheet"></style><style class="native-dark-class-modified"></style></head>
 <body>
 <svg id="bgScoreSvg" class="bg-score-layer" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid meet"></svg>
 <div class="concert-aurora"></div>
@@ -1290,13 +1289,13 @@
   <header>
     <h1>Adventskalendar</h1>
     <div class="sub-headline">
-      <span>&#10052;</span> Ein kleiner musikalischer Countdown für dich <span>&#10052;</span>
+      <span>❄</span> Ein kleiner musikalischer Countdown für dich <span>❄</span>
     </div>
 
     <div>
       <div class="countdown-pill">
         <span class="pulse-dot"></span>
-        <span id="countdownText">Lade Countdown &hellip;</span>
+        <span id="countdownText">Lade Countdown …</span>
       </div>
     </div>
 
@@ -1318,7 +1317,7 @@
         <span class="switch-track"><span class="switch-knob"></span></span>
       </label>
 
-      <button type="button" id="favFilterBtn" class="fav-filter-btn">&#9733; Favoriten</button>
+      <button type="button" id="favFilterBtn" class="fav-filter-btn">★ Favoriten</button>
     </div>
   </header>
 
@@ -1342,16 +1341,16 @@
 <div id="doorModal" class="modal-backdrop">
   <div class="modal-box">
     <div id="modalGoldDust" class="modal-gold-dust"></div>
-    <button type="button" id="closeDoorBtn" class="modal-close" aria-label="Schließen">&times;</button>
+    <button type="button" id="closeDoorBtn" class="modal-close" aria-label="Schließen">×</button>
     <div id="modalDay" class="modal-kicker"></div>
     <h2 id="modalTitle" class="modal-heading"></h2>
     <p id="modalNote" class="modal-note"></p>
 
     <div class="player-card">
       <div class="player-top">
-        <button type="button" id="playBtn" class="play-toggle">&#9654;</button>
+        <button type="button" id="playBtn" class="play-toggle">▶</button>
         <div id="waveBars" class="wave-bars"></div>
-        <button type="button" id="loopBtn" class="loop-toggle" title="Endlosschleife an/aus">&#8635;</button>
+        <button type="button" id="loopBtn" class="loop-toggle" title="Endlosschleife an/aus">↻</button>
       </div>
       <div class="time-row">
         <span id="curTime">0:00</span>
@@ -1362,12 +1361,12 @@
     </div>
 
     <div class="modal-actions" style="margin-bottom: 0;">
-      <button type="button" id="favToggleBtn" class="modal-action-btn">&#9733; Favorit</button>
-      <button type="button" id="downloadBtn" class="modal-action-btn">&#8595; Download</button>
+      <button type="button" id="favToggleBtn" class="modal-action-btn">★ Favorit</button>
+      <button type="button" id="downloadBtn" class="modal-action-btn">↓ Download</button>
     </div>
 
     <div id="finaleProgram" class="finale-program">
-      <div class="finale-program-head">&#10022; Konzertprogramm &ndash; Alle 24 Stücke &#10022;</div>
+      <div class="finale-program-head">✦ Konzertprogramm – Alle 24 Stücke ✦</div>
       <div id="finaleProgramList" class="finale-program-list"></div>
     </div>
   </div>
@@ -1376,7 +1375,7 @@
 <!-- Geheimer Composer-Editor -->
 <div id="editorModal" class="modal-backdrop">
   <div class="modal-box wide">
-    <button type="button" id="closeEditBtn" class="modal-close" aria-label="Schließen">&times;</button>
+    <button type="button" id="closeEditBtn" class="modal-close" aria-label="Schließen">×</button>
     <div class="modal-kicker">Composer-Modus</div>
     <h2 class="modal-heading">Türchen bearbeiten</h2>
     <div id="editorList" class="editor-scroll"></div>
@@ -1406,30 +1405,295 @@ const DEFAULT_SETTINGS = {
 };
 
 const DEFAULT_DOORS = [
-  { day: 1, title: "Erster Dezembermorgen", note: "Der Auftakt in den Dezember – ein kleines, warmes Motiv nur für dich.", audioUrl: "audio/tag01.wav", chord: [261.63, 329.63, 392.00, 493.88] },
-  { day: 2, title: "Schneeflockenwalzer", note: "Leicht und tanzend wie die ersten Schneeflocken vor dem Fenster.", audioUrl: "", chord: [293.66, 349.23, 440.00, 523.25] },
-  { day: 3, title: "Kerzenschein am Abend", note: "Ein ruhiger Augenblick zum Durchatmen nach einem langen Tag.", audioUrl: "", chord: [220.00, 261.63, 329.63, 392.00] },
-  { day: 4, title: "Winterlicht", note: "Wenn draußen alles still wird, leuchtet diese kleine Melodie.", audioUrl: "", chord: [174.61, 220.00, 261.63, 329.63] },
-  { day: 5, title: "Kleine Sternstunde", note: "Ein funkelndes Miniaturstück für den Abend vor Nikolaus.", audioUrl: "", chord: [196.00, 246.94, 293.66, 392.00] },
-  { day: 6, title: "Nikolaus-Nocturne", note: "Eine kleine musikalische Überraschung zum 6. Dezember.", audioUrl: "", chord: [261.63, 311.13, 392.00, 466.16] },
-  { day: 7, title: "Zweiter Advent", note: "Zwei Kerzen brennen – und die Musik wird ein kleines Stück wärmer.", audioUrl: "", chord: [246.94, 293.66, 369.99, 440.00] },
-  { day: 8, title: "Frostblumen", note: "Zarte hohe Töne wie Eisblumen an der Fensterscheibe.", audioUrl: "", chord: [329.63, 392.00, 493.88, 587.33] },
-  { day: 9, title: "Abendgedanke", note: "Ein paar Takte, die ich beim Schreiben sofort mit dir verbunden habe.", audioUrl: "", chord: [220.00, 277.18, 329.63, 415.30] },
-  { day: 10, title: "Sternenstaub", note: "Schwebend, leise und mit ganz viel Raum zwischen den Tönen.", audioUrl: "", chord: [261.63, 329.63, 392.00, 587.33] },
-  { day: 11, title: "Winterspaziergang", note: "Schritte im knirschenden Schnee, begleitet von einer warmen Melodie.", audioUrl: "", chord: [196.00, 261.63, 329.63, 392.00] },
-  { day: 12, title: "Halbzeit-Intermezzo", note: "Schon zwölf Türchen geöffnet – die Hälfte des Countdowns ist geschafft.", audioUrl: "", chord: [293.66, 369.99, 440.00, 523.25] },
-  { day: 13, title: "Lucia-Licht", note: "Ein helles, tröstliches Lied mitten in der dunkelsten Zeit des Jahres.", audioUrl: "", chord: [261.63, 329.63, 440.00, 523.25] },
-  { day: 14, title: "Dritter Advent", note: "Drei Kerzen leuchten – ein festlicher Klang für deinen Sonntag.", audioUrl: "", chord: [174.61, 220.00, 261.63, 392.00] },
-  { day: 15, title: "Kaminfeuer", note: "Knisternde Wärme und tiefe, geborgene Akkorde.", audioUrl: "", chord: [164.81, 207.65, 246.94, 329.63] },
-  { day: 16, title: "Mitternachtswalzer", note: "Ein leiser Tanz unter dem Dezemberhimmel.", audioUrl: "", chord: [220.00, 261.63, 329.63, 493.88] },
-  { day: 17, title: "Silberglocken", note: "Helle, kristallklare Klänge voller Vorfreude.", audioUrl: "", chord: [329.63, 415.30, 493.88, 659.25] },
-  { day: 18, title: "Leise Vorfreude", note: "Nur noch wenige Tage – man spürt schon den Zauber in der Luft.", audioUrl: "", chord: [246.94, 311.13, 369.99, 466.16] },
-  { day: 19, title: "Winternacht", note: "Tiefes Blau, goldene Sterne und eine ruhige Melodie nur für dich.", audioUrl: "", chord: [196.00, 246.94, 329.63, 392.00] },
-  { day: 20, title: "Vierter Advent", note: "Alle vier Adventslichter strahlen – der Countdown geht auf die Zielgerade.", audioUrl: "", chord: [261.63, 329.63, 392.00, 523.25] },
-  { day: 21, title: "Wintersonnenwende", note: "Ab heute kehrt das Licht zurück – ein hoffnungsvoller Klang.", audioUrl: "", chord: [293.66, 349.23, 440.00, 587.33] },
-  { day: 22, title: "Goldener Faden", note: "Alle Melodien der letzten Wochen weben sich langsam zusammen.", audioUrl: "", chord: [220.00, 277.18, 349.23, 440.00] },
-  { day: 23, title: "Vorabend", note: "Morgen ist es soweit – noch einmal tief durchatmen und lauschen.", audioUrl: "", chord: [174.61, 246.94, 293.66, 392.00] },
-  { day: 24, title: "Heiligabend-Finale", note: "Frohe Weihnachten, Lena! Danke für jeden einzelnen Tag dieses Dezembers.", audioUrl: "", chord: [261.63, 329.63, 392.00, 523.25, 659.25] }
+  {
+    "day": 1,
+    "title": "Der Erste",
+    "note": "Mein erster Song jemals",
+    "audioUrl": "audio/tag01.mp3",
+    "chord": [
+      261.63,
+      329.63,
+      392,
+      493.88
+    ]
+  },
+  {
+    "day": 2,
+    "title": "Schneeflockenwalzer",
+    "note": "Leicht und tanzend wie die ersten Schneeflocken vor dem Fenster.",
+    "audioUrl": "",
+    "chord": [
+      293.66,
+      349.23,
+      440,
+      523.25
+    ]
+  },
+  {
+    "day": 3,
+    "title": "Kerzenschein am Abend",
+    "note": "Ein ruhiger Augenblick zum Durchatmen nach einem langen Tag.",
+    "audioUrl": "",
+    "chord": [
+      220,
+      261.63,
+      329.63,
+      392
+    ]
+  },
+  {
+    "day": 4,
+    "title": "Winterlicht",
+    "note": "Wenn draußen alles still wird, leuchtet diese kleine Melodie.",
+    "audioUrl": "",
+    "chord": [
+      174.61,
+      220,
+      261.63,
+      329.63
+    ]
+  },
+  {
+    "day": 5,
+    "title": "Kleine Sternstunde",
+    "note": "Ein funkelndes Miniaturstück für den Abend vor Nikolaus.",
+    "audioUrl": "",
+    "chord": [
+      196,
+      246.94,
+      293.66,
+      392
+    ]
+  },
+  {
+    "day": 6,
+    "title": "Nikolaus-Nocturne",
+    "note": "Eine kleine musikalische Überraschung zum 6. Dezember.",
+    "audioUrl": "",
+    "chord": [
+      261.63,
+      311.13,
+      392,
+      466.16
+    ]
+  },
+  {
+    "day": 7,
+    "title": "Zweiter Advent",
+    "note": "Zwei Kerzen brennen – und die Musik wird ein kleines Stück wärmer.",
+    "audioUrl": "",
+    "chord": [
+      246.94,
+      293.66,
+      369.99,
+      440
+    ]
+  },
+  {
+    "day": 8,
+    "title": "Frostblumen",
+    "note": "Zarte hohe Töne wie Eisblumen an der Fensterscheibe.",
+    "audioUrl": "",
+    "chord": [
+      329.63,
+      392,
+      493.88,
+      587.33
+    ]
+  },
+  {
+    "day": 9,
+    "title": "Abendgedanke",
+    "note": "Ein paar Takte, die ich beim Schreiben sofort mit dir verbunden habe.",
+    "audioUrl": "",
+    "chord": [
+      220,
+      277.18,
+      329.63,
+      415.3
+    ]
+  },
+  {
+    "day": 10,
+    "title": "Sternenstaub",
+    "note": "Schwebend, leise und mit ganz viel Raum zwischen den Tönen.",
+    "audioUrl": "",
+    "chord": [
+      261.63,
+      329.63,
+      392,
+      587.33
+    ]
+  },
+  {
+    "day": 11,
+    "title": "Winterspaziergang",
+    "note": "Schritte im knirschenden Schnee, begleitet von einer warmen Melodie.",
+    "audioUrl": "",
+    "chord": [
+      196,
+      261.63,
+      329.63,
+      392
+    ]
+  },
+  {
+    "day": 12,
+    "title": "Halbzeit-Intermezzo",
+    "note": "Schon zwölf Türchen geöffnet – die Hälfte des Countdowns ist geschafft.",
+    "audioUrl": "",
+    "chord": [
+      293.66,
+      369.99,
+      440,
+      523.25
+    ]
+  },
+  {
+    "day": 13,
+    "title": "Lucia-Licht",
+    "note": "Ein helles, tröstliches Lied mitten in der dunkelsten Zeit des Jahres.",
+    "audioUrl": "",
+    "chord": [
+      261.63,
+      329.63,
+      440,
+      523.25
+    ]
+  },
+  {
+    "day": 14,
+    "title": "Dritter Advent",
+    "note": "Drei Kerzen leuchten – ein festlicher Klang für deinen Sonntag.",
+    "audioUrl": "",
+    "chord": [
+      174.61,
+      220,
+      261.63,
+      392
+    ]
+  },
+  {
+    "day": 15,
+    "title": "Kaminfeuer",
+    "note": "Knisternde Wärme und tiefe, geborgene Akkorde.",
+    "audioUrl": "",
+    "chord": [
+      164.81,
+      207.65,
+      246.94,
+      329.63
+    ]
+  },
+  {
+    "day": 16,
+    "title": "Mitternachtswalzer",
+    "note": "Ein leiser Tanz unter dem Dezemberhimmel.",
+    "audioUrl": "",
+    "chord": [
+      220,
+      261.63,
+      329.63,
+      493.88
+    ]
+  },
+  {
+    "day": 17,
+    "title": "Silberglocken",
+    "note": "Helle, kristallklare Klänge voller Vorfreude.",
+    "audioUrl": "",
+    "chord": [
+      329.63,
+      415.3,
+      493.88,
+      659.25
+    ]
+  },
+  {
+    "day": 18,
+    "title": "Leise Vorfreude",
+    "note": "Nur noch wenige Tage – man spürt schon den Zauber in der Luft.",
+    "audioUrl": "",
+    "chord": [
+      246.94,
+      311.13,
+      369.99,
+      466.16
+    ]
+  },
+  {
+    "day": 19,
+    "title": "Winternacht",
+    "note": "Tiefes Blau, goldene Sterne und eine ruhige Melodie nur für dich.",
+    "audioUrl": "",
+    "chord": [
+      196,
+      246.94,
+      329.63,
+      392
+    ]
+  },
+  {
+    "day": 20,
+    "title": "Vierter Advent",
+    "note": "Alle vier Adventslichter strahlen – der Countdown geht auf die Zielgerade.",
+    "audioUrl": "",
+    "chord": [
+      261.63,
+      329.63,
+      392,
+      523.25
+    ]
+  },
+  {
+    "day": 21,
+    "title": "Wintersonnenwende",
+    "note": "Ab heute kehrt das Licht zurück – ein hoffnungsvoller Klang.",
+    "audioUrl": "",
+    "chord": [
+      293.66,
+      349.23,
+      440,
+      587.33
+    ]
+  },
+  {
+    "day": 22,
+    "title": "Goldener Faden",
+    "note": "Alle Melodien der letzten Wochen weben sich langsam zusammen.",
+    "audioUrl": "",
+    "chord": [
+      220,
+      277.18,
+      349.23,
+      440
+    ]
+  },
+  {
+    "day": 23,
+    "title": "Vorabend",
+    "note": "Morgen ist es soweit – noch einmal tief durchatmen und lauschen.",
+    "audioUrl": "",
+    "chord": [
+      174.61,
+      246.94,
+      293.66,
+      392
+    ]
+  },
+  {
+    "day": 24,
+    "title": "Heiligabend-Finale",
+    "note": "Frohe Weihnachten, Lena! Danke für jeden einzelnen Tag dieses Dezembers.",
+    "audioUrl": "",
+    "chord": [
+      261.63,
+      329.63,
+      392,
+      523.25,
+      659.25
+    ]
+  }
 ];
 
 let doors = [];
@@ -2820,5 +3084,5 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 });
 </script>
-</body>
-</html>
+
+</body></html>
