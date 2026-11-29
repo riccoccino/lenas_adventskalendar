@@ -1179,15 +1179,6 @@
   .toast-msg.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   /* Custom Cursor: Gold-Punkt mit nachziehendem Leuchtring (nur Desktop mit Maus) */
-  @media (hover: hover) and (pointer: fine) {
-    html, body, a, button, input, textarea, label, select,
-    .door-card, .shape-btn, .fav-filter-btn, .shuffle-toggle,
-    .play-toggle, .loop-toggle, .seek-track, .modal-close,
-    .modal-action-btn, .ui-btn, .dedication-line {
-      cursor: none !important;
-    }
-  }
-
   .custom-cursor-layer {
     position: fixed;
     inset: 0;
@@ -1271,6 +1262,10 @@
   @keyframes cursorSparkFade {
     0% { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
     100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 10px))) scale(0.2); }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html, body, body * { cursor: none !important; }
   }
 
   @media (hover: none), (pointer: coarse) {
@@ -1811,23 +1806,23 @@ function updateCountdown() {
 function generateChaosLayout() {
   const placed = [];
   const stageScroll = document.querySelector('.stage-scroll');
-  const scale = parseFloat(document.getElementById('calendarStage')?.style.getPropertyValue('--stage-scale')) || 1;
-  const viewW = stageScroll ? stageScroll.clientWidth / scale : 1040;
-  const viewH = stageScroll ? stageScroll.clientHeight / scale : 760;
+  const availW = stageScroll ? Math.max(280, stageScroll.clientWidth - 16) : 1040;
+  const availH = stageScroll ? Math.max(360, stageScroll.clientHeight - 16) : 760;
+  const scale = availW >= 1040 ? 1 : Math.max(0.36, availW / 1040);
 
-  const spanW = Math.max(1040, Math.min(1860, viewW));
-  const spanH = Math.max(760, Math.min(980, viewH));
-  const padX = 76;
-  const padY = 68;
+  const spanW = Math.max(960, availW / scale);
+  const spanH = Math.max(720, availH / scale);
+  const padX = 72;
+  const padY = 66;
   const minX = 520 - spanW / 2 + padX;
   const maxX = 520 + spanW / 2 - padX;
   const minY = 380 - spanH / 2 + padY;
   const maxY = 380 + spanH / 2 - padY;
-  const minDist = 114;
+  const minDist = 118;
 
   for (let i = 0; i < 24; i++) {
     let best = null;
-    for (let attempt = 0; attempt < 360; attempt++) {
+    for (let attempt = 0; attempt < 420; attempt++) {
       const cand = {
         x: minX + Math.random() * (maxX - minX),
         y: minY + Math.random() * (maxY - minY),
@@ -2062,8 +2057,8 @@ function updateMobileStageScale() {
   const stageScroll = stage ? stage.parentElement : null;
   if (!stage || !stageScroll) return;
 
-  const availH = Math.max(180, stageScroll.clientHeight - 18);
-  const availW = Math.max(260, stageScroll.clientWidth - 12);
+  const availH = Math.max(180, stageScroll.clientHeight - 14);
+  const availW = Math.max(260, stageScroll.clientWidth - 10);
 
   if (activeShape === 'classic') {
     stage.style.removeProperty('--stage-scale');
@@ -2081,11 +2076,34 @@ function updateMobileStageScale() {
     return;
   }
 
-  const scaleW = availW / 1040;
-  const scaleH = availH / 760;
-  const scale = Math.max(0.25, Math.min(1, scaleW, scaleH));
+  let contentW = 1040;
+  let contentH = 760;
+
+  if (activeShape === 'chaos') {
+    contentW = availW >= 1040 ? 1040 : availW / Math.max(0.36, availW / 1040);
+    contentH = availH / Math.max(0.36, availW / 1040);
+  } else {
+    const raw = getPolarCoords(activeShape);
+    if (raw && raw.length) {
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      raw.forEach(p => {
+        const hw = (p.w || 114) / 2;
+        const hh = (p.h || 114) / 2;
+        if (p.x - hw < minX) minX = p.x - hw;
+        if (p.x + hw > maxX) maxX = p.x + hw;
+        if (p.y - hh < minY) minY = p.y - hh;
+        if (p.y + hh > maxY) maxY = p.y + hh;
+      });
+      contentW = Math.max(420, maxX - minX + 16);
+      contentH = Math.max(420, maxY - minY + 16);
+    }
+  }
+
+  const scaleW = availW / contentW;
+  const scaleH = availH / contentH;
+  const scale = Math.max(0.28, Math.min(1, scaleW, scaleH));
   stage.style.setProperty('--stage-scale', scale.toFixed(3));
-  stage.style.setProperty('--stage-h', `${Math.round(760 * scale)}px`);
+  stage.style.setProperty('--stage-h', `${Math.round(contentH * scale)}px`);
 }
 
 function renderCalendar() {
@@ -2461,54 +2479,63 @@ function initSnow() {
   window.addEventListener('resize', () => {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
+    if (activeShape === 'chaos') {
+      generateChaosLayout();
+      renderCalendar();
+    } else {
+      updateMobileStageScale();
+    }
   });
 
-  function draw() {
+  function drawSnow() {
     ctx.clearRect(0, 0, w, h);
-    const boost = isPlaying ? 1.55 : 1;
-    const pushRadius = 115;
+    ctx.font = '14px Georgia, serif';
 
-    for (const p of particles) {
-      p.d += 0.011 * boost;
-      p.y += p.s * boost;
+    particles.forEach(p => {
+      p.y += p.s;
+      p.d += 0.011;
       p.x += Math.sin(p.d) * 0.34;
 
-      const dx = p.x - mouse.x;
-      const dy = p.y - mouse.y;
+      const dx = p.x + p.px - mouse.x;
+      const dy = p.y + p.py - mouse.y;
       const dist = Math.hypot(dx, dy);
-      if (dist < pushRadius && dist > 0.1) {
-        const force = (1 - dist / pushRadius);
-        const nx = dx / dist;
-        const ny = dy / dist;
-        p.px += nx * force * 2.6 + mouse.vx * force * 0.12;
-        p.py += ny * force * 2.1 + mouse.vy * force * 0.1;
+      const radius = 125;
+
+      if (dist < radius && dist > 0.1) {
+        const force = (1 - dist / radius);
+        p.px += (dx / dist) * force * 3.4 + mouse.vx * force * 0.16;
+        p.py += (dy / dist) * force * 3.4 + mouse.vy * force * 0.16;
       }
 
-      p.x += p.px;
-      p.y += p.py;
-      p.px *= 0.91;
-      p.py *= 0.91;
+      p.px *= 0.92;
+      p.py *= 0.92;
 
-      if (p.y > h + 12) { p.y = -10; p.x = Math.random() * w; p.px = 0; p.py = 0; }
-      if (p.x > w + 12) p.x = -12;
-      if (p.x < -12) p.x = w + 12;
+      if (p.y > h + 14) {
+        p.y = -14;
+        p.x = Math.random() * w;
+        p.px = 0;
+        p.py = 0;
+      }
+
+      const drawX = p.x + p.px;
+      const drawY = p.y + p.py;
 
       if (p.isNote) {
-        ctx.font = `${12 + p.r * 2}px Georgia, serif`;
-        ctx.fillStyle = isPlaying ? 'rgba(245, 215, 127, 0.52)' : 'rgba(245, 215, 127, 0.25)';
-        ctx.fillText(p.sym, p.x, p.y);
+        ctx.fillStyle = 'rgba(212, 175, 55, 0.25)';
+        ctx.fillText(p.sym, drawX, drawY);
       } else {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(241, 245, 255, 0.42)';
+        ctx.arc(drawX, drawY, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
-    }
+    });
+
     mouse.vx *= 0.8;
     mouse.vy *= 0.8;
-    requestAnimationFrame(draw);
+    requestAnimationFrame(drawSnow);
   }
-  draw();
+  drawSnow();
 }
 
 function initCustomCursor() {
@@ -2517,75 +2544,58 @@ function initCustomCursor() {
   const ring = document.getElementById('cursorRing');
   if (!layer || !dot || !ring) return;
 
-  let targetX = -100, targetY = -100;
+  let mouseX = -100, mouseY = -100;
   let ringX = -100, ringY = -100;
-  let visible = false;
-  let lastSparkTime = 0;
+  let active = false;
 
   window.addEventListener('mousemove', e => {
-    targetX = e.clientX;
-    targetY = e.clientY;
-    dot.style.transform = `translate3d(${targetX - 3.5}px, ${targetY - 3.5}px, 0)`;
-
-    if (!visible) {
-      ringX = targetX;
-      ringY = targetY;
-      visible = true;
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    dot.style.transform = `translate3d(${mouseX - 3.5}px, ${mouseY - 3.5}px, 0)`;
+    if (!active) {
+      ringX = mouseX;
+      ringY = mouseY;
+      active = true;
       layer.classList.add('visible');
     }
-
-    const interactive = e.target.closest('button, a, label, input, textarea, .door-card, .seek-track, .dedication-line');
-    layer.classList.toggle('is-hovering', Boolean(interactive));
-
-    const now = performance.now();
-    if (now - lastSparkTime > 75) {
-      lastSparkTime = now;
-      const spark = document.createElement('span');
-      spark.className = 'cursor-trail-spark';
-      spark.style.left = `${targetX}px`;
-      spark.style.top = `${targetY}px`;
-      spark.style.setProperty('--dx', `${(Math.random() - 0.5) * 18}px`);
-      spark.style.setProperty('--dy', `${6 + Math.random() * 14}px`);
-      layer.appendChild(spark);
-      setTimeout(() => spark.remove(), 680);
-    }
-  });
+    const hoverTarget = e.target.closest('button, a, input, textarea, label, .door-card, .seek-track, .dedication-line');
+    layer.classList.toggle('is-hovering', Boolean(hoverTarget));
+  }, { passive: true });
 
   window.addEventListener('mousedown', () => layer.classList.add('is-pressed'));
   window.addEventListener('mouseup', () => layer.classList.remove('is-pressed'));
   document.addEventListener('mouseleave', () => {
-    visible = false;
+    active = false;
     layer.classList.remove('visible');
   });
 
-  function renderCursorLoop() {
-    ringX += (targetX - ringX) * 0.22;
-    ringY += (targetY - ringY) * 0.22;
+  function loop() {
+    ringX += (mouseX - ringX) * 0.22;
+    ringY += (mouseY - ringY) * 0.22;
     ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-    requestAnimationFrame(renderCursorLoop);
+    requestAnimationFrame(loop);
   }
-  renderCursorLoop();
+  requestAnimationFrame(loop);
 }
 
-window.onload = function() {
-  const tplEl = document.getElementById('cleanTemplateSource');
-  if (tplEl && !tplEl.textContent) {
-    tplEl.textContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+window.addEventListener('DOMContentLoaded', () => {
+  const tpl = document.getElementById('cleanTemplateSource');
+  if (tpl && !tpl.textContent) {
+    tpl.textContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
   }
 
-  updateTimeOfDayMood();
   loadData();
   initWaveBars();
   initModalGoldDust();
-  initCustomCursor();
+  updateTimeOfDayMood();
   renderCalendar();
-  window.addEventListener('resize', updateMobileStageScale);
   updateCountdown();
   setInterval(() => {
     updateCountdown();
     updateTimeOfDayMood();
   }, 1000);
   initSnow();
+  initCustomCursor();
 
   document.querySelectorAll('.shape-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -2808,7 +2818,7 @@ window.onload = function() {
       showToast('Klangvorschau als WAV-Datei heruntergeladen!');
     }
   });
-};
+});
 </script>
 </body>
 </html>
