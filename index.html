@@ -53,11 +53,12 @@
   }
 
   html, body {
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
     background-color: var(--bg-deep);
     color: var(--text-main);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    overflow-x: hidden;
     background-image:
       radial-gradient(circle at 50% -8%, rgba(245, 215, 127, 0.17) 0%, rgba(212, 175, 55, 0.05) 38%, transparent 66%),
       radial-gradient(circle at 15% 42%, rgba(212, 175, 55, 0.04) 0%, transparent 45%),
@@ -217,15 +218,16 @@
     position: relative;
     z-index: 2;
     max-width: 1200px;
-    min-height: 100vh;
-    min-height: 100dvh;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
     margin: 0 auto;
-    padding: clamp(1rem, 2.5vh, 1.85rem) 1.25rem clamp(1rem, 2.5vh, 1.85rem);
+    padding: clamp(1rem, 2.4vh, 1.85rem) 1.25rem clamp(1rem, 2.4vh, 1.85rem);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    gap: clamp(0.85rem, 2.2vh, 1.45rem);
+    gap: clamp(0.75rem, 2vh, 1.45rem);
   }
 
   header {
@@ -235,23 +237,23 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: clamp(0.45rem, 1.2vh, 0.72rem);
+    gap: clamp(0.45rem, 1.15vh, 0.78rem);
     margin-bottom: 0;
   }
 
   h1 {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(2.05rem, 4.3vw, 3.1rem);
+    font-size: clamp(2rem, 4.1vh, 3.05rem);
     font-weight: 700;
     color: var(--gold-light);
     letter-spacing: 0.015em;
     text-shadow: 0 2px 20px rgba(212, 175, 55, 0.3);
     margin: 0;
-    line-height: 1.1;
+    line-height: 1.06;
   }
 
   .sub-headline {
-    font-size: clamp(0.84rem, 1.5vw, 0.98rem);
+    font-size: clamp(0.78rem, 1.4vh, 0.96rem);
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--gold);
@@ -269,10 +271,10 @@
     background: rgba(12, 19, 34, 0.9);
     border: 1px solid var(--gold-border);
     border-radius: 999px;
-    padding: 0.38rem 1rem;
-    font-size: 0.8rem;
+    padding: 0.34rem 1.05rem;
+    font-size: clamp(0.75rem, 1.32vh, 0.82rem);
     color: var(--gold-light);
-    margin: 0;
+    margin: 0.12rem 0 0.18rem;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
   }
 
@@ -402,7 +404,7 @@
     align-items: center;
     justify-content: center;
     overflow: visible;
-    padding: 0;
+    padding: clamp(0.35rem, 1.1vh, 0.9rem) 0;
     min-height: 0;
   }
 
@@ -779,7 +781,8 @@
     width: 100%;
     flex-shrink: 0;
     margin-top: 0;
-    padding-top: 0;
+    padding-top: 0.25rem;
+    padding-bottom: 0.15rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -793,12 +796,12 @@
     text-align: center;
     font-family: Georgia, "Times New Roman", serif;
     font-style: italic;
-    font-size: 1.18rem;
+    font-size: clamp(1.08rem, 1.9vh, 1.24rem);
     color: var(--gold-light);
     user-select: none;
     cursor: default;
-    padding: 0.25rem 0.75rem;
-    letter-spacing: 0.02em;
+    padding: 0.2rem 0.75rem;
+    letter-spacing: 0.03em;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1807,15 +1810,28 @@ function updateCountdown() {
 
 function generateChaosLayout() {
   const placed = [];
-  const minDist = 116;
+  const stageScroll = document.querySelector('.stage-scroll');
+  const scale = parseFloat(document.getElementById('calendarStage')?.style.getPropertyValue('--stage-scale')) || 1;
+  const viewW = stageScroll ? stageScroll.clientWidth / scale : 1040;
+  const viewH = stageScroll ? stageScroll.clientHeight / scale : 760;
+
+  const spanW = Math.max(1040, Math.min(1860, viewW));
+  const spanH = Math.max(760, Math.min(980, viewH));
+  const padX = 76;
+  const padY = 68;
+  const minX = 520 - spanW / 2 + padX;
+  const maxX = 520 + spanW / 2 - padX;
+  const minY = 380 - spanH / 2 + padY;
+  const maxY = 380 + spanH / 2 - padY;
+  const minDist = 114;
 
   for (let i = 0; i < 24; i++) {
     let best = null;
-    for (let attempt = 0; attempt < 260; attempt++) {
+    for (let attempt = 0; attempt < 360; attempt++) {
       const cand = {
-        x: 110 + Math.random() * 820,
-        y: 95 + Math.random() * 570,
-        rot: (Math.random() - 0.5) * 34
+        x: minX + Math.random() * (maxX - minX),
+        y: minY + Math.random() * (maxY - minY),
+        rot: (Math.random() - 0.5) * 44
       };
       let ok = true;
       for (const p of placed) {
@@ -1831,9 +1847,9 @@ function generateChaosLayout() {
     }
     if (!best) {
       best = {
-        x: 110 + Math.random() * 820,
-        y: 95 + Math.random() * 570,
-        rot: (Math.random() - 0.5) * 34
+        x: minX + Math.random() * (maxX - minX),
+        y: minY + Math.random() * (maxY - minY),
+        rot: (Math.random() - 0.5) * 44
       };
     }
     placed.push(best);
@@ -2043,24 +2059,20 @@ function createDoorCard(door, opts = {}) {
 
 function updateMobileStageScale() {
   const stage = document.getElementById('calendarStage');
-  const headerEl = document.querySelector('header');
-  const footerEl = document.querySelector('footer');
-  if (!stage) return;
+  const stageScroll = stage ? stage.parentElement : null;
+  if (!stage || !stageScroll) return;
 
-  const vh = window.innerHeight || 800;
-  const vw = window.innerWidth || 1200;
-  const headerH = headerEl ? headerEl.offsetHeight : 165;
-  const footerH = footerEl ? footerEl.offsetHeight : 55;
-  const availH = Math.max(240, vh - headerH - footerH - 44);
-  const availW = Math.max(280, Math.min(1160, vw - 32));
+  const availH = Math.max(180, stageScroll.clientHeight - 18);
+  const availW = Math.max(260, stageScroll.clientWidth - 12);
 
   if (activeShape === 'classic') {
     stage.style.removeProperty('--stage-scale');
     const grid = stage.querySelector('.classic-grid');
     if (grid) {
       grid.style.removeProperty('--classic-scale');
-      const naturalH = grid.offsetHeight || 460;
-      const scale = Math.min(1, availH / naturalH);
+      const naturalH = grid.offsetHeight || 420;
+      const naturalW = grid.offsetWidth || 1020;
+      const scale = Math.max(0.3, Math.min(1, availH / naturalH, availW / naturalW));
       stage.style.setProperty('--classic-scale', scale.toFixed(3));
       stage.style.setProperty('--stage-h', `${Math.round(naturalH * scale)}px`);
     } else {
@@ -2071,7 +2083,7 @@ function updateMobileStageScale() {
 
   const scaleW = availW / 1040;
   const scaleH = availH / 760;
-  const scale = Math.max(0.28, Math.min(1, scaleW, scaleH));
+  const scale = Math.max(0.25, Math.min(1, scaleW, scaleH));
   stage.style.setProperty('--stage-scale', scale.toFixed(3));
   stage.style.setProperty('--stage-h', `${Math.round(760 * scale)}px`);
 }
@@ -2098,7 +2110,9 @@ function renderCalendar() {
 
   const polar = document.createElement('div');
   polar.className = 'polar-stage';
-  const coords = centerPolarCoords(getPolarCoords(activeShape));
+  const coords = activeShape === 'chaos'
+    ? getPolarCoords('chaos')
+    : centerPolarCoords(getPolarCoords(activeShape));
 
   orderedDoors.forEach((d, idx) => {
     const pt = coords[idx] || { x: 520, y: 380, rot: 0 };
